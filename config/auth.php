@@ -42,6 +42,11 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+    'game_admin' => [
+        'driver' => 'session',
+        'provider' => 'game_admins',
+        ],
     ],
 
     /*
@@ -65,6 +70,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'game_admins' => [
+            'driver' => 'eloquent',
+            'model' => \App\Models\GameAdmin::class,
         ],
 
         // 'users' => [

@@ -1,47 +1,43 @@
 <?php
 
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\MahasiswaController;
-use App\Http\Controllers\ProductController;
+use App\Http\Controllers\Game\AdminAuthController;
+use App\Http\Controllers\Game\PlayerManagementController;
+use App\Http\Middleware\GameAdminAccess;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('pages.beranda');
+Route::redirect('/', '/website');
+
+Route::prefix('website')->group(function () {
+
+    Route::middleware(GameAdminAccess::class.':guest')
+        ->group(function () {
+
+            Route::get('/login', [
+                AdminAuthController::class,
+                'showLogin',
+            ])->name('game.admin.login');
+
+            Route::post('/login', [
+                AdminAuthController::class,
+                'login',
+            ])->middleware('throttle:5,1')
+                ->name('game.admin.authenticate');
+
+        });
+
+    Route::middleware(GameAdminAccess::class)
+        ->group(function () {
+
+            Route::get('/', [
+                PlayerManagementController::class,
+                'index',
+            ])->name('game.players.index');
+
+            Route::post('/logout', [
+                AdminAuthController::class,
+                'logout',
+            ])->name('game.admin.logout');
+
+        });
+
 });
-
-Route::get('/about', function () {
-    return view('pages.about', [
-        'nama'  => 'Belva Mischah Callula Gultom',
-        'kelas' => 'D4SM-48-02',
-        'nim'   => '707082400061',
-    ]);
-});
-
-Route::view('/contact', 'pages.contact');
-
-// untuk menampilkan data dari database
-Route::get('/product', [ProductController::class, 'index']);
-// menampilkan halaman form insert data (wajib di atas /product/{id})
-Route::get('/product/addProduct', [ProductController::class, 'addProduct']);
-// memasukkan data dari form ke dalam database
-Route::post('/product', [ProductController::class, 'store']);
-// menampilkan detail data produk berdasarkan id
-Route::get('/product/{id}', [ProductController::class, 'show']);
-// menampilkan form untuk merubah data
-Route::get('/product/{id}/edit', [ProductController::class, 'edit']);
-// menyimpan data yang sudah dirubah
-Route::put('/product/{id}', [ProductController::class, 'update']);
-// menghapus data berdasarkan id
-Route::delete('/product/{id}', [ProductController::class, 'destroy']);
-
-// resource controller untuk kategori produk
-Route::resource('/category', CategoryController::class);
-
-// Latihan pemanasan (opsional)
-Route::get('/latihan', function () {
-    $matakuliah = ['Pemrograman Web', 'Basis Data', 'UI/UX'];
-    return view('pages.latihan', ['matakuliah' => $matakuliah]);
-});
-
-// Soal 1 Modul 7
-Route::get('/mahasiswa', [MahasiswaController::class, 'index']);

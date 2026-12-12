@@ -9,6 +9,5 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // MediClash database seeders.
-        $this->call(CardSeeder::class);
     }
 }

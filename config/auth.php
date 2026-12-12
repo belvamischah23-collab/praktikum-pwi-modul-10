@@ -43,14 +43,9 @@ return [
             'provider' => 'users',
         ],
 
-        'game_admin' => [
-            'driver' => 'session',
-            'provider' => 'game_admins',
-        ],
-
-        'player' => [
-            'driver' => 'session',
-            'provider' => 'players',
+    'game_admin' => [
+        'driver' => 'session',
+        'provider' => 'game_admins',
         ],
     ],
 
@@ -80,11 +75,6 @@ return [
         'game_admins' => [
             'driver' => 'eloquent',
             'model' => \App\Models\GameAdmin::class,
-        ],
-
-        'players' => [
-            'driver' => 'eloquent',
-            'model' => \App\Models\Player::class,
         ],
 
         // 'users' => [

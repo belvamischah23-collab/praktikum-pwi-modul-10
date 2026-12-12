@@ -38,6 +38,37 @@ Route::prefix('website')->group(function () {
                 'logout',
             ])->name('game.admin.logout');
 
+            Route::prefix('players')
+                ->name('game.players.')
+                ->group(function () {
+
+                    Route::post('/', [
+                        PlayerManagementController::class,
+                        'store',
+                    ])->name('store');
+
+                    Route::patch('/{player}', [
+                        PlayerManagementController::class,
+                        'update',
+                    ])->name('update');
+
+                    Route::patch('/{player}/ban', [
+                        PlayerManagementController::class,
+                        'ban',
+                    ])->name('ban');
+
+                    Route::patch('/{player}/unban', [
+                        PlayerManagementController::class,
+                        'unban',
+                    ])->name('unban');
+
+                    Route::delete('/{player}', [
+                        PlayerManagementController::class,
+                        'destroy',
+                    ])->name('destroy');
+
+                });
+
         });
 
 });

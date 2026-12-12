@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,13 +8,14 @@
     <title>Players | MediClash</title>
 
     <link rel="stylesheet" href="{{ asset('css/mediclash.css') }}">
+
+    <script src="{{ asset('js/mediclash-players.js') }}" defer></script>
 </head>
 
 <body>
 
 <div class="shell">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
 
         <div class="brand">
@@ -28,13 +30,11 @@
         <p class="nav-label">WORKSPACE</p>
 
         <nav aria-label="Menu utama">
-
             <a class="nav-link selected"
                href="{{ route('game.players.index') }}"
                aria-current="page">
                 Players
             </a>
-
         </nav>
 
         <div class="sidebar-footer">
@@ -44,130 +44,152 @@
 
     </aside>
 
-    <!-- MAIN CONTENT -->
     <main class="main">
 
-<header class="topbar">
+        <header class="topbar">
 
-    <span>MediClash / Players</span>
+            <span>MediClash / Players</span>
 
-    <div class="admin-actions">
+            <div class="admin-actions">
 
-        <span class="admin-name">
-            {{ auth('game_admin')->user()->username }}
-        </span>
+                <span class="admin-name">
+                    {{ auth('game_admin')->user()->username }}
+                </span>
 
-        <span class="version">
-            UPDATE 0.4
-        </span>
+                <span class="version">UPDATE 0.5</span>
 
-        <form method="POST"
-              action="{{ route('game.admin.logout') }}"
-              class="admin-logout">
+                <form method="POST"
+                      action="{{ route('game.admin.logout') }}"
+                      class="admin-logout">
 
-            @csrf
+                    @csrf
 
-            <button type="submit"
-                    class="logout-button">
-                Logout
-            </button>
+                    <button type="submit" class="logout-button">
+                        Logout
+                    </button>
 
-        </form>
+                </form>
 
-    </div>
+            </div>
 
-</header>
+        </header>
 
-
-        <!-- PAGE TITLE -->
         <section class="intro">
 
             <p class="eyebrow">PLAYER DIRECTORY</p>
 
             <h1>Player Management</h1>
 
-            <p>
-                Pantau akun pemain dan statusnya
-                dari database MediClash.
-            </p>
+            <p>Kelola akun dan status pemain MediClash.</p>
 
         </section>
 
-        <!-- STATISTICS -->
-        <section class="stats" aria-label="Statistik akun">
+        @if (session('success'))
+            <div class="alert-success" role="status">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert-error" role="alert">
+                <strong>Perubahan tidak dapat disimpan.</strong>
+
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <section class="stats player-stats" aria-label="Statistik pemain">
 
             <article class="stat">
-                <span>Total pemain</span>
-
-                <strong>
-                    {{ number_format($stats['total']) }}
-                </strong>
-
+                <span>Total Players</span>
+                <strong>{{ number_format($stats['total']) }}</strong>
                 <small>Seluruh akun terdaftar</small>
             </article>
 
             <article class="stat">
-                <span>Akun aktif</span>
-
-                <strong class="green">
-                    {{ number_format($stats['active']) }}
-                </strong>
-
-                <small>Status active</small>
+                <span>Active Players</span>
+                <strong class="green">{{ number_format($stats['active']) }}</strong>
+                <small>Akun dapat digunakan</small>
             </article>
 
             <article class="stat">
-                <span>Akun diblokir</span>
+                <span>Temporary Ban</span>
+                <strong class="amber">{{ number_format($stats['temporary']) }}</strong>
+                <small>Diblokir sementara</small>
+            </article>
 
-                <strong class="red">
-                    {{ number_format($stats['banned']) }}
-                </strong>
-
-                <small>Status banned</small>
+            <article class="stat">
+                <span>Permanent Ban</span>
+                <strong class="red">{{ number_format($stats['permanent']) }}</strong>
+                <small>Diblokir permanen</small>
             </article>
 
         </section>
 
-        <!-- PLAYER TABLE -->
         <section class="panel" aria-labelledby="players-heading">
 
             <div class="panel-heading">
 
                 <div>
-                    <h2 id="players-heading">
-                        Daftar pemain
-                    </h2>
-
-                    <p>
-                        {{ $players->total() }} akun ditemukan
-                    </p>
+                    <h2 id="players-heading">Player Directory</h2>
+                    <p>{{ $players->total() }} akun ditemukan</p>
                 </div>
 
-                <!-- SEARCH -->
+                <button type="button"
+                        class="add-player"
+                        data-open-dialog="add-player">
+                    + Add Player
+                </button>
+
+            </div>
+
+            <div class="player-toolbar">
+
                 <form class="search"
-                      action="{{ route('game.players.index') }}"
-                      method="GET">
+                      method="GET"
+                      action="{{ route('game.players.index') }}">
 
-                    <label class="sr-only" for="q">
-                        Cari username
-                    </label>
+                    <label for="q" class="sr-only">Cari username</label>
 
-                    <input
-                        id="q"
-                        type="search"
-                        name="q"
-                        maxlength="20"
-                        value="{{ $search }}"
-                        placeholder="Cari username..."
-                    >
+                    <input type="search"
+                           id="q"
+                           name="q"
+                           maxlength="20"
+                           value="{{ $search }}"
+                           placeholder="Cari username...">
 
-                    <button type="submit">
-                        Cari
+                    <label for="status" class="sr-only">Filter status</label>
+
+                    <select name="status" id="status">
+
+                        <option value="all" @selected($filter === 'all')>
+                            All Status
+                        </option>
+
+                        <option value="active" @selected($filter === 'active')>
+                            Active
+                        </option>
+
+                        <option value="temporary" @selected($filter === 'temporary')>
+                            Temporary Ban
+                        </option>
+
+                        <option value="permanent" @selected($filter === 'permanent')>
+                            Permanent Ban
+                        </option>
+
+                    </select>
+
+                    <button type="submit" class="button-secondary">
+                        Filter
                     </button>
 
-                    @if ($search !== '')
-                        <a class="reset"
-                           href="{{ route('game.players.index') }}">
+                    @if ($search !== '' || $filter !== 'all')
+                        <a class="reset" href="{{ route('game.players.index') }}">
                             Reset
                         </a>
                     @endif
@@ -178,14 +200,15 @@
 
             <div class="table-scroll">
 
-                <table>
+                <table class="player-table">
 
                     <thead>
                         <tr>
-                            <th scope="col">ID</th>
-                            <th scope="col">Username</th>
+                            <th scope="col">Player</th>
                             <th scope="col">Status</th>
                             <th scope="col">Terdaftar</th>
+                            <th scope="col">Login Terakhir</th>
+                            <th scope="col">Actions</th>
                         </tr>
                     </thead>
 
@@ -193,24 +216,94 @@
 
                     @forelse ($players as $player)
 
+                        @php
+                            $state = $player->effectiveStatus($at);
+
+                            $statusLabel = match ($state) {
+                                'active' => 'Active',
+                                'temporary' => 'Temporary Ban',
+                                'permanent' => 'Permanent Ban',
+                                default => 'Unknown',
+                            };
+                        @endphp
+
                         <tr>
 
-                            <td class="muted">
-                                #{{ $player->id }}
-                            </td>
+                            <td>
 
-                            <td class="username">
-                                {{ $player->username }}
+                                <div class="player-identity">
+
+                                    <span class="player-avatar">
+                                        {{ strtoupper(substr($player->username, 0, 1)) }}
+                                    </span>
+
+                                    <div>
+                                        <strong class="username">{{ $player->username }}</strong>
+                                        <small class="player-id">#{{ $player->id }}</small>
+                                    </div>
+
+                                </div>
+
                             </td>
 
                             <td>
-                                <span class="status {{ $player->status === 'active' ? 'active' : ($player->status === 'banned' ? 'banned' : 'unknown') }}">
-                                    {{ $player->status }}
+
+                                <span class="status {{ $state }}">
+                                    {{ $statusLabel }}
                                 </span>
+
                             </td>
 
                             <td class="muted">
-                                {{ $player->created_at?->format('d M Y, H:i') ?? '—' }}
+                                {{ $player->created_at?->timezone('Asia/Jakarta')->format('d M Y') ?? '—' }}
+                            </td>
+
+                            <td class="muted">
+                                {{ $player->last_login_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') ?? 'Belum login' }}
+                            </td>
+
+                            <td>
+
+                                <div class="player-actions">
+
+                                    <button type="button"
+                                            class="button-secondary button-small"
+                                            data-open-dialog="detail-{{ $player->id }}">
+                                        Detail
+                                    </button>
+
+                                    <button type="button"
+                                            class="button-secondary button-small"
+                                            data-open-dialog="edit-{{ $player->id }}">
+                                        Edit
+                                    </button>
+
+                                    @if ($state === 'active')
+
+                                        <button type="button"
+                                                class="button-warning button-small"
+                                                data-open-dialog="ban-{{ $player->id }}">
+                                            Ban
+                                        </button>
+
+                                    @elseif (in_array($state, ['temporary', 'permanent'], true))
+
+                                        <button type="button"
+                                                class="button-success button-small"
+                                                data-open-dialog="unban-{{ $player->id }}">
+                                            Unban
+                                        </button>
+
+                                    @endif
+
+                                    <button type="button"
+                                            class="button-danger button-small"
+                                            data-open-dialog="delete-{{ $player->id }}">
+                                        Delete
+                                    </button>
+
+                                </div>
+
                             </td>
 
                         </tr>
@@ -218,17 +311,19 @@
                     @empty
 
                         <tr>
-                            <td colspan="4" class="empty">
+
+                            <td colspan="5" class="empty">
 
                                 <strong>
-                                    {{ $search !== '' ? 'Tidak ada hasil pencarian' : 'Belum ada pemain' }}
+                                    {{ $search !== '' || $filter !== 'all' ? 'Tidak ada hasil pencarian' : 'Belum ada pemain' }}
                                 </strong>
 
                                 <p>
-                                    {{ $search !== '' ? 'Coba username lain atau reset pencarian.' : 'Data akun akan muncul di sini setelah tersimpan di database.' }}
+                                    Gunakan tombol Add Player untuk membuat akun baru.
                                 </p>
 
                             </td>
+
                         </tr>
 
                     @endforelse
@@ -239,7 +334,6 @@
 
             </div>
 
-            <!-- PAGINATION -->
             <footer class="panel-footer">
 
                 <span>
@@ -251,41 +345,22 @@
 
                 @if ($players->hasPages())
 
-                    <nav class="pagination"
-                         aria-label="Halaman daftar pemain">
+                    <nav class="pagination" aria-label="Pagination">
 
                         @if ($players->previousPageUrl())
-
-                            <a href="{{ $players->previousPageUrl() }}">
-                                Sebelumnya
-                            </a>
-
+                            <a href="{{ $players->previousPageUrl() }}">Sebelumnya</a>
                         @else
-
-                            <span class="inactive">
-                                Sebelumnya
-                            </span>
-
+                            <span class="inactive">Sebelumnya</span>
                         @endif
 
                         <span>
-                            {{ $players->currentPage() }}
-                            /
-                            {{ $players->lastPage() }}
+                            {{ $players->currentPage() }} / {{ $players->lastPage() }}
                         </span>
 
                         @if ($players->nextPageUrl())
-
-                            <a href="{{ $players->nextPageUrl() }}">
-                                Berikutnya
-                            </a>
-
+                            <a href="{{ $players->nextPageUrl() }}">Berikutnya</a>
                         @else
-
-                            <span class="inactive">
-                                Berikutnya
-                            </span>
-
+                            <span class="inactive">Berikutnya</span>
                         @endif
 
                     </nav>
@@ -297,14 +372,14 @@
         </section>
 
         <p class="footnote">
-            MediClash Administration · Protected Area.
-            Fitur tambah, edit, dan hapus pemain
-            akan tersedia pada update berikutnya.
+            MediClash Administration · Protected Area · Waktu ditampilkan dalam WIB.
         </p>
 
     </main>
 
 </div>
+
+@include('game.players.dialogs')
 
 </body>
 </html>

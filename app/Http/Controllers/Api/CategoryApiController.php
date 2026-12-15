@@ -4,13 +4,15 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\CategoryProduct;
+use App\Models\Product;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class CategoryApiController extends Controller
 {
     /**
      * GET /api/categories
-     * Mengambil seluruh data kategori produk dari database dalam format JSON.
      */
     public function index(): JsonResponse
     {
@@ -25,14 +27,39 @@ class CategoryApiController extends Controller
     }
 
     /**
+     * POST /api/categories
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'category_name' => 'required|min:3|max:50',
+            'description'   => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi kategori produk gagal',
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        $category = CategoryProduct::create($validator->validated());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kategori produk berhasil ditambahkan',
+            'data'    => $category,
+        ], 201);
+    }
+
+    /**
      * GET /api/categories/{id}
-     * Mengambil detail 1 kategori produk berdasarkan primary key (id_category).
      */
     public function show($id): JsonResponse
     {
         $category = CategoryProduct::find($id);
 
-        // Jika ID kategori tidak ditemukan di database, kembalikan status 404 Not Found
         if (!$category) {
             return response()->json([
                 'success' => false,
@@ -41,11 +68,79 @@ class CategoryApiController extends Controller
             ], 404);
         }
 
-        // Jika ditemukan, kembalikan data kategori dengan status 200 OK
         return response()->json([
             'success' => true,
             'message' => 'Detail kategori produk berhasil diambil',
             'data'    => $category,
+        ], 200);
+    }
+
+    /**
+     * PUT / PATCH /api/categories/{id}
+     */
+    public function update(Request $request, $id): JsonResponse
+    {
+        $category = CategoryProduct::find($id);
+
+        if (!$category) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data kategori dengan ID ' . $id . ' tidak ditemukan',
+                'data'    => null,
+            ], 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'category_name' => 'sometimes|required|min:3|max:50',
+            'description'   => 'sometimes|required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi perubahan kategori gagal',
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        $category->update($validator->validated());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kategori produk berhasil diperbarui',
+            'data'    => $category,
+        ], 200);
+    }
+
+    /**
+     * DELETE /api/categories/{id}
+     */
+    public function destroy($id): JsonResponse
+    {
+        $category = CategoryProduct::find($id);
+
+        if (!$category) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data kategori dengan ID ' . $id . ' tidak ditemukan',
+                'data'    => null,
+            ], 404);
+        }
+
+        // Cegah penghapusan jika kategori masih digunakan oleh produk (Foreign Key)
+        if (Product::where('id_category', $id)->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kategori "' . $category->category_name . '" tidak dapat dihapus karena masih digunakan oleh produk',
+            ], 422);
+        }
+
+        $namaKategori = $category->category_name;
+        $category->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kategori "' . $namaKategori . '" berhasil dihapus',
         ], 200);
     }
 }

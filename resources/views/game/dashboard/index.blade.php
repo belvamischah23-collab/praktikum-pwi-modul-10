@@ -68,7 +68,7 @@
             </div>
             <div>
                 <dt>Unity REST API</dt>
-                <dd class="amber">Belum terintegrasi</dd>
+                <dd class="amber">Auth API tersedia · Unity belum terhubung</dd>
             </div>
         </dl>
         <p class="system-note">Status database saat halaman berhasil dimuat.</p>

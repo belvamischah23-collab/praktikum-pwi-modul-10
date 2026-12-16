@@ -257,6 +257,9 @@ class PlayerManagementController extends Controller
                 'ban_reason' => $data['ban_reason'],
             ]);
 
+            // Revocation and audit logging share the same transaction.
+            $player->tokens()->delete();
+
             $details = 'Alasan: '.$data['ban_reason'];
 
             if ($until !== null) {
@@ -323,6 +326,7 @@ class PlayerManagementController extends Controller
             }
 
             $this->recordActivity($player, 'delete');
+            $player->tokens()->delete();
             $player->delete();
         });
 

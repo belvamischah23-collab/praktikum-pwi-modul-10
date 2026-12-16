@@ -148,7 +148,7 @@
             MediClash — Game Management System
 
             <span>
-                Development Build · 0.6
+                Development Build · 0.7
             </span>
 
         </footer>

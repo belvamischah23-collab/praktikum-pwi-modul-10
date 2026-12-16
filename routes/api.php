@@ -1,5 +1,21 @@
 <?php
 
-// MediClash Game API
-// API authentication and player endpoints
-// will be implemented in a future update.
+use App\Http\Controllers\Api\PlayerAuthController;
+use App\Http\Middleware\PlayerApiAccess;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->name('api.v1.')->group(function () {
+    Route::post('/register', [PlayerAuthController::class, 'register'])
+        ->middleware('throttle:player-register')
+        ->name('register');
+
+    Route::post('/login', [PlayerAuthController::class, 'login'])
+        ->middleware('throttle:player-login')
+        ->name('login');
+
+    Route::middleware(['auth:sanctum', PlayerApiAccess::class, 'throttle:60,1'])
+        ->group(function () {
+            Route::get('/me', [PlayerAuthController::class, 'me'])->name('me');
+            Route::post('/logout', [PlayerAuthController::class, 'logout'])->name('logout');
+        });
+});

@@ -34,7 +34,7 @@ class GameAdminAccess
 
             if ($loggedIn) {
                 return redirect()->route(
-                    'game.players.index'
+                    'game.dashboard.index'
                 );
             }
 

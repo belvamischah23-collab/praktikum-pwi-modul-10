@@ -1,0 +1,190 @@
+/* Shared portal and dashboard — MediClash v0.6 */
+.portal-nav .nav-label {
+    margin: 18px 12px 8px;
+}
+
+.portal-nav .nav-label:first-child {
+    margin-top: 0;
+}
+
+.nav-link {
+    border: 1px solid transparent;
+}
+
+.nav-link:hover:not(.selected) {
+    background: #222735;
+}
+
+.stat-link {
+    transition: border-color .15s ease;
+}
+
+.stat-link:hover {
+    border-color: #8872cb;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.dashboard-grid > .panel {
+    min-width: 0;
+}
+
+.registration-chart {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 20px 24px;
+}
+
+.chart-column {
+    display: grid;
+    grid-template-rows: 25px 128px auto;
+    align-items: center;
+    justify-items: center;
+    gap: 7px;
+    text-align: center;
+    min-width: 0;
+}
+
+.chart-column strong {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-column span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.chart-track {
+    height: 100%;
+    width: min(100%, 36px);
+    display: flex;
+    align-items: flex-end;
+    background: #202432;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.chart-bar {
+    width: 100%;
+    border-radius: 5px 5px 0 0;
+    background: var(--accent);
+}
+
+.system-list {
+    margin: 0 20px;
+}
+
+.system-list > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+}
+
+.system-list dt {
+    color: var(--muted);
+}
+
+.system-list dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+}
+
+.system-note {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 4px 20px 20px;
+}
+
+.dashboard-table {
+    min-width: 380px;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+    padding: 12px 15px;
+}
+
+.recent-activity {
+    padding: 0 20px;
+}
+
+.activity-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+}
+
+.activity-row > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.activity-row p,
+.activity-row time {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 4px 0 0;
+}
+
+.activity-row time {
+    flex-shrink: 0;
+}
+
+.activity-table {
+    min-width: 790px;
+}
+
+.activity-table td {
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.activity-details {
+    min-width: 180px;
+    max-width: 350px;
+    white-space: pre-wrap;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media (max-width: 1150px) {
+    .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .sidebar .portal-nav {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .portal-nav .nav-link {
+        margin-bottom: 0;
+    }
+
+    .registration-chart {
+        padding: 0 12px 18px;
+        gap: 5px;
+    }
+
+    .chart-column {
+        grid-template-rows: 23px 100px auto;
+    }
+}

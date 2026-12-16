@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Game;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminActivity;
 use App\Models\Player;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -113,11 +115,15 @@ class PlayerManagementController extends Controller
         ]);
 
         try {
-            Player::create([
-                'username' => $data['username'],
-                'password' => Hash::make($data['password']),
-                'status' => 'active',
-            ]);
+            DB::transaction(function () use ($data) {
+                $player = Player::create([
+                    'username' => $data['username'],
+                    'password' => Hash::make($data['password']),
+                    'status' => 'active',
+                ]);
+
+                $this->recordActivity($player, 'create');
+            });
         } catch (UniqueConstraintViolationException $exception) {
             throw ValidationException::withMessages([
                 'username' => 'Username sudah digunakan.',
@@ -138,9 +144,20 @@ class PlayerManagementController extends Controller
         ]);
 
         try {
-            $player->update([
-                'username' => $data['username'],
-            ]);
+            DB::transaction(function () use ($player, $data) {
+                $player = $this->lockPlayer($player);
+                $previous = $player->username;
+
+                $player->update(['username' => $data['username']]);
+
+                if ($previous !== $player->username) {
+                    $this->recordActivity(
+                        $player,
+                        'update',
+                        $previous.' → '.$player->username
+                    );
+                }
+            });
         } catch (UniqueConstraintViolationException $exception) {
             throw ValidationException::withMessages([
                 'username' => 'Username sudah digunakan.',
@@ -230,12 +247,28 @@ class PlayerManagementController extends Controller
             }
         }
 
-        $player->update([
-            'status' => 'banned',
-            'banned_at' => $at,
-            'banned_until' => $until,
-            'ban_reason' => $data['ban_reason'],
-        ]);
+        DB::transaction(function () use ($player, $at, $until, $data) {
+            $player = $this->lockPlayer($player);
+
+            $player->update([
+                'status' => 'banned',
+                'banned_at' => $at,
+                'banned_until' => $until,
+                'ban_reason' => $data['ban_reason'],
+            ]);
+
+            $details = 'Alasan: '.$data['ban_reason'];
+
+            if ($until !== null) {
+                $details .= "\nBerakhir: ".$until->copy()->setTimezone('Asia/Jakarta')->format('d M Y, H:i').' WIB';
+            }
+
+            $this->recordActivity(
+                $player,
+                $data['ban_type'] === 'temporary' ? 'temporary_ban' : 'permanent_ban',
+                $details
+            );
+        });
 
         return redirect()
             ->route('game.players.index')
@@ -244,12 +277,18 @@ class PlayerManagementController extends Controller
 
     public function unban(Player $player): RedirectResponse
     {
-        $player->update([
-            'status' => 'active',
-            'banned_at' => null,
-            'banned_until' => null,
-            'ban_reason' => null,
-        ]);
+        DB::transaction(function () use ($player) {
+            $player = $this->lockPlayer($player);
+
+            $player->update([
+                'status' => 'active',
+                'banned_at' => null,
+                'banned_until' => null,
+                'ban_reason' => null,
+            ]);
+
+            $this->recordActivity($player, 'unban');
+        });
 
         return redirect()
             ->route('game.players.index')
@@ -273,11 +312,42 @@ class PlayerManagementController extends Controller
             ],
         ]);
 
-        $player->delete();
+        DB::transaction(function () use ($request, $player) {
+            $player = $this->lockPlayer($player);
+
+            // Recheck against the current username under the row lock.
+            if ($request->input('confirm_username') !== $player->username) {
+                throw ValidationException::withMessages([
+                    'confirm_username' => 'Username konfirmasi tidak cocok.',
+                ]);
+            }
+
+            $this->recordActivity($player, 'delete');
+            $player->delete();
+        });
 
         return redirect()
             ->route('game.players.index')
             ->with('success', 'Akun pemain berhasil dihapus permanen.');
+    }
+
+    private function lockPlayer(Player $player): Player
+    {
+        return Player::query()->lockForUpdate()->findOrFail($player->getKey());
+    }
+
+    private function recordActivity(Player $player, string $action, ?string $details = null): void
+    {
+        $admin = auth('game_admin')->user();
+
+        AdminActivity::create([
+            'admin_id' => $admin->id,
+            'admin_username' => $admin->username,
+            'player_id' => $player->id,
+            'player_username' => $player->username,
+            'action' => $action,
+            'details' => $details,
+        ]);
     }
 
     private function usernameRules(?Player $player = null): array

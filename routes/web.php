@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Game\AdminActivityController;
 use App\Http\Controllers\Game\AdminAuthController;
+use App\Http\Controllers\Game\DashboardController;
 use App\Http\Controllers\Game\PlayerManagementController;
 use App\Http\Middleware\GameAdminAccess;
 use Illuminate\Support\Facades\Route;
@@ -29,9 +31,19 @@ Route::prefix('website')->group(function () {
         ->group(function () {
 
             Route::get('/', [
+                DashboardController::class,
+                'index',
+            ])->name('game.dashboard.index');
+
+            Route::get('/players', [
                 PlayerManagementController::class,
                 'index',
             ])->name('game.players.index');
+
+            Route::get('/activity', [
+                AdminActivityController::class,
+                'index',
+            ])->name('game.activity.index');
 
             Route::post('/logout', [
                 AdminAuthController::class,

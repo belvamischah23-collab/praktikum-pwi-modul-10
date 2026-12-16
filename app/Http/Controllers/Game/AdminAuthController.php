@@ -41,7 +41,7 @@ class AdminAuthController extends Controller
         ) {
             $request->session()->regenerate();
 
-            return redirect()->route('game.players.index');
+            return redirect()->route('game.dashboard.index');
         }
 
         return back()

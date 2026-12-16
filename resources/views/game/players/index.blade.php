@@ -1,79 +1,12 @@
+@extends('game.layouts.admin')
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@section('page_title', 'Players')
 
-    <title>Players | MediClash</title>
-
-    <link rel="stylesheet" href="{{ asset('css/mediclash.css') }}">
-
+@push('scripts')
     <script src="{{ asset('js/mediclash-players.js') }}" defer></script>
-</head>
+@endpush
 
-<body>
-
-<div class="shell">
-
-    <aside class="sidebar">
-
-        <div class="brand">
-            <span class="brand-mark" aria-hidden="true">M</span>
-
-            <div>
-                <strong>MediClash</strong>
-                <small>Administration Portal</small>
-            </div>
-        </div>
-
-        <p class="nav-label">WORKSPACE</p>
-
-        <nav aria-label="Menu utama">
-            <a class="nav-link selected"
-               href="{{ route('game.players.index') }}"
-               aria-current="page">
-                Players
-            </a>
-        </nav>
-
-        <div class="sidebar-footer">
-            <span class="dot"></span>
-            Local development
-        </div>
-
-    </aside>
-
-    <main class="main">
-
-        <header class="topbar">
-
-            <span>MediClash / Players</span>
-
-            <div class="admin-actions">
-
-                <span class="admin-name">
-                    {{ auth('game_admin')->user()->username }}
-                </span>
-
-                <span class="version">UPDATE 0.5</span>
-
-                <form method="POST"
-                      action="{{ route('game.admin.logout') }}"
-                      class="admin-logout">
-
-                    @csrf
-
-                    <button type="submit" class="logout-button">
-                        Logout
-                    </button>
-
-                </form>
-
-            </div>
-
-        </header>
-
+@section('content')
         <section class="intro">
 
             <p class="eyebrow">PLAYER DIRECTORY</p>
@@ -370,16 +303,8 @@
             </footer>
 
         </section>
+@endsection
 
-        <p class="footnote">
-            MediClash Administration · Protected Area · Waktu ditampilkan dalam WIB.
-        </p>
-
-    </main>
-
-</div>
-
-@include('game.players.dialogs')
-
-</body>
-</html>
+@push('dialogs')
+    @include('game.players.dialogs')
+@endpush

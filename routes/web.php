@@ -3,6 +3,7 @@
 use App\Http\Controllers\Game\AdminActivityController;
 use App\Http\Controllers\Game\AdminAuthController;
 use App\Http\Controllers\Game\DashboardController;
+use App\Http\Controllers\Game\PlayerDetailController;
 use App\Http\Controllers\Game\PlayerManagementController;
 use App\Http\Middleware\GameAdminAccess;
 use Illuminate\Support\Facades\Route;
@@ -59,25 +60,30 @@ Route::prefix('website')->group(function () {
                         'store',
                     ])->name('store');
 
+                    Route::get('/{player}', [
+                        PlayerDetailController::class,
+                        'show',
+                    ])->whereNumber('player')->name('show');
+
                     Route::patch('/{player}', [
                         PlayerManagementController::class,
                         'update',
-                    ])->name('update');
+                    ])->whereNumber('player')->name('update');
 
                     Route::patch('/{player}/ban', [
                         PlayerManagementController::class,
                         'ban',
-                    ])->name('ban');
+                    ])->whereNumber('player')->name('ban');
 
                     Route::patch('/{player}/unban', [
                         PlayerManagementController::class,
                         'unban',
-                    ])->name('unban');
+                    ])->whereNumber('player')->name('unban');
 
                     Route::delete('/{player}', [
                         PlayerManagementController::class,
                         'destroy',
-                    ])->name('destroy');
+                    ])->whereNumber('player')->name('destroy');
 
                 });
 

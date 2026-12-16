@@ -92,7 +92,9 @@
                     @forelse ($recentPlayers as $player)
                         @php($state = $player->effectiveStatus($at))
                         <tr>
-                            <td class="username">{{ $player->username }}</td>
+                            <td class="username">
+                                <a class="detail-link" href="{{ route('game.players.show', $player) }}">{{ $player->username }}</a>
+                            </td>
                             <td>
                                 <span class="status {{ $state }}">
                                     {{ match ($state) {

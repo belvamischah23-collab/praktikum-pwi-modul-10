@@ -199,11 +199,10 @@
 
                                 <div class="player-actions">
 
-                                    <button type="button"
-                                            class="button-secondary button-small"
-                                            data-open-dialog="detail-{{ $player->id }}">
+                                    <a class="button-secondary button-small detail-button"
+                                       href="{{ route('game.players.show', $player) }}">
                                         Detail
-                                    </button>
+                                    </a>
 
                                     <button type="button"
                                             class="button-secondary button-small"

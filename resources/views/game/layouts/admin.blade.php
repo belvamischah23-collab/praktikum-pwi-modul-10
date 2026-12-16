@@ -6,6 +6,7 @@
     <title>@yield('page_title') | MediClash</title>
     <link rel="stylesheet" href="{{ asset('css/mediclash.css') }}">
     <link rel="stylesheet" href="{{ asset('css/mediclash-dashboard.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mediclash-player-detail.css') }}">
     @stack('scripts')
 </head>
 <body>
@@ -62,7 +63,7 @@
 
         @yield('content')
 
-        <p class="footnote">MediClash v0.7 · Waktu ditampilkan dalam WIB.</p>
+        <p class="footnote">MediClash v0.8.1 · Waktu ditampilkan dalam WIB.</p>
     </main>
 </div>
 

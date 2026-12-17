@@ -29,15 +29,23 @@ class AdminAuthController extends Controller
                 'string',
                 'max:72',
             ],
+
+            'remember' => ['sometimes', 'boolean'],
         ]);
 
         $credentials['username'] = strtolower(
             trim($credentials['username'])
         );
 
+        $remember = (bool) ($credentials['remember'] ?? false);
+        unset($credentials['remember']);
+
+        // Limit the opt-in remember cookie to 30 days instead of the default.
+        $guard = Auth::guard('game_admin')->setRememberDuration(60 * 24 * 30);
+
         if (
             strlen($credentials['password']) <= 72 &&
-            Auth::guard('game_admin')->attempt($credentials)
+            $guard->attempt($credentials, $remember)
         ) {
             $request->session()->regenerate();
 
@@ -48,7 +56,7 @@ class AdminAuthController extends Controller
             ->withErrors([
                 'username' => 'Username atau password salah.',
             ])
-            ->withInput($request->only('username'));
+            ->withInput($request->only('username', 'remember'));
     }
 
     // Memproses logout admin.

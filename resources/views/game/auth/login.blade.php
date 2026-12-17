@@ -12,6 +12,7 @@
 
     <link rel="stylesheet"
           href="{{ asset('css/mediclash.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mediclash-usability.css') }}?v=0.8.2.3">
 
 </head>
 
@@ -110,6 +111,15 @@
 
                 </div>
 
+                <div class="remember-option">
+                    <label class="remember-label" for="remember">
+                        <input type="checkbox" id="remember" name="remember" value="1"
+                               aria-describedby="remember-hint" @checked(old('remember') === '1' || old('remember') === 1 || old('remember') === true)>
+                        <span>Ingat saya</span>
+                    </label>
+                    <small id="remember-hint">Pertahankan login di perangkat pribadi hingga 30 hari.</small>
+                </div>
+
                 <button type="submit"
                         class="login-button">
 
@@ -148,7 +158,7 @@
             MediClash — Game Management System
 
             <span>
-                Development Build · 0.8.1
+                Development Build · 0.8.2
             </span>
 
         </footer>

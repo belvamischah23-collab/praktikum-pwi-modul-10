@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{{ asset('css/mediclash-player-detail.css') }}">
     <link rel="stylesheet" href="{{ asset('css/mediclash-usability.css') }}?v=0.8.2.3">
     <script defer src="{{ asset('js/mediclash-sidebar.js') }}?v=0.8.2.3"></script>
+    <link rel="stylesheet" href="{{ asset('css/mediclash-cards.css') }}">
     @stack('scripts')
 </head>
 <body>
@@ -39,6 +40,12 @@
                    href="{{ route('game.players.index') }}"
                    @if (request()->routeIs('game.players.*')) aria-current="page" @endif>
                     Players
+                </a>
+
+                <a class="nav-link {{ request()->routeIs('game.cards.*') ? 'selected' : '' }}"
+                   href="{{ route('game.cards.index') }}"
+                   @if (request()->routeIs('game.cards.*')) aria-current="page" @endif>
+                    Cards
                 </a>
 
                 <p class="nav-label">System</p>

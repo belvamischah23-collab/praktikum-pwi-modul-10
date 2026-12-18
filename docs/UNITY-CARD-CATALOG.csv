@@ -1,0 +1,37 @@
+card_code,name,observed_base_damage,status
+aerosol_micro_spit,Aerosol Micro-Spit,15,consistent
+antigenic_shift_drift,Antigenic Shift & Drift,20,consistent
+antiviral_dart,Antiviral Dart,0|15,review_required
+bronchial_decontamination,Bronchial Decontamination,15,consistent
+capsid_disruption_field,Capsid Disruption Field,0|15,review_required
+choleragen_enterotoxin,Choleragen Enterotoxin,0,consistent
+curved_rod_latch,Curved Rod Latch,15,consistent
+droplet_interception,Droplet Interception,25,consistent
+enteric_sterilization,Enteric Sterilization,25,consistent
+epidemic_mucosal_flood,Epidemic Mucosal Flood,35,consistent
+epitope_recognition,Epitope Recognition,0,consistent
+fluid_shock_strike,Fluid Shock Strike,25,consistent
+gut_sanitization_flush,Gut Sanitization Flush,0|15,review_required
+ha_spike_strike,HA Spike Strike,15,consistent
+hyperbaric_decontamination,Hyperbaric Decontamination,35,consistent
+hypovolemic_shock_wave,Hypovolemic Shock Wave,35,consistent
+intravenous_mega_infusion,Intravenous Mega-Infusion,35,consistent
+lipid_envelope_shield,Lipid Envelope Shield,0,consistent
+monoclonal_antibody_barrage,Monoclonal Antibody Barrage,35,consistent
+mucosal_epithelial_adhesion,Mucosal Epithelial Adhesion,0,consistent
+n95_air_lockdown,N95 Air Lockdown,0,consistent
+naked_capsid_agility,Naked Capsid Agility,0,consistent
+nasal_congestion_clamp,Nasal Congestion Clamp,0,consistent
+nebulizer_mist_spray,Nebulizer Mist Spray,15,consistent
+neuraminidase_blocker,Neuraminidase Blocker,25,consistent
+oral_rehydration_jet,Oral Rehydration Jet,12|15,review_required
+osmotic_equilibrium,Osmotic Equilibrium,0,consistent
+pandemic_proliferation_outbreak,Pandemic Proliferation Outbreak,35,consistent
+polar_flagellar_mobility,Polar Flagellar Mobility,0,consistent
+rapid_sneezing_disruption,Rapid Sneezing Disruption,25,consistent
+respiratory_barrier,Respiratory Barrier,0,consistent
+saline_solution_jet,Saline Solution Jet,15,consistent
+sneezing_storm,Sneezing Storm,15,consistent
+systemic_viremia,Systemic Viremia,25,consistent
+watery_flush,Watery Flush,10,consistent
+mrna_vaccine_synthesis,mRNA Vaccine Synthesis,20,consistent

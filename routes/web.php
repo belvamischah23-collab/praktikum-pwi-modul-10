@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Game\AdminActivityController;
 use App\Http\Controllers\Game\AdminAuthController;
+use App\Http\Controllers\Game\CardLibraryController;
 use App\Http\Controllers\Game\DashboardController;
 use App\Http\Controllers\Game\PlayerDetailController;
 use App\Http\Controllers\Game\PlayerManagementController;
@@ -45,6 +46,17 @@ Route::prefix('website')->group(function () {
                 AdminActivityController::class,
                 'index',
             ])->name('game.activity.index');
+
+            Route::prefix('cards')
+                ->name('game.cards.')
+                ->group(function () {
+                    Route::get('/', [CardLibraryController::class, 'index'])->name('index');
+                    Route::get('/create', [CardLibraryController::class, 'create'])->name('create');
+                    Route::post('/', [CardLibraryController::class, 'store'])->name('store');
+                    Route::get('/{card}/edit', [CardLibraryController::class, 'edit'])->whereNumber('card')->name('edit');
+                    Route::patch('/{card}', [CardLibraryController::class, 'update'])->whereNumber('card')->name('update');
+                    Route::patch('/{card}/archive', [CardLibraryController::class, 'archive'])->whereNumber('card')->name('archive');
+                });
 
             Route::post('/logout', [
                 AdminAuthController::class,

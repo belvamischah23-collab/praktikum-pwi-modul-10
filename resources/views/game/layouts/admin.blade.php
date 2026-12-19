@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/mediclash-usability.css') }}?v=0.8.2.3">
     <script defer src="{{ asset('js/mediclash-sidebar.js') }}?v=0.8.2.3"></script>
     <link rel="stylesheet" href="{{ asset('css/mediclash-cards.css') }}">
+    @stack('styles')
     @stack('scripts')
 </head>
 <body>
@@ -46,6 +47,12 @@
                    href="{{ route('game.cards.index') }}"
                    @if (request()->routeIs('game.cards.*')) aria-current="page" @endif>
                     Cards
+                </a>
+
+                <a class="nav-link {{ request()->routeIs('game.battles.*') ? 'selected' : '' }}"
+                   href="{{ route('game.battles.index') }}"
+                   @if (request()->routeIs('game.battles.*')) aria-current="page" @endif>
+                    Battle Log
                 </a>
 
                 <p class="nav-label">System</p>
@@ -87,7 +94,7 @@
 
         @yield('content')
 
-        <p class="footnote">MediClash v0.8.2 · Waktu ditampilkan dalam WIB.</p>
+        <p class="footnote">MediClash v0.10.0 · Waktu ditampilkan dalam WIB.</p>
     </main>
 </div>
 

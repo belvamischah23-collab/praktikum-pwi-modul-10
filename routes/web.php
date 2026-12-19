@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Game\AdminActivityController;
 use App\Http\Controllers\Game\AdminAuthController;
+use App\Http\Controllers\Game\BattleLogController;
 use App\Http\Controllers\Game\CardLibraryController;
 use App\Http\Controllers\Game\DashboardController;
 use App\Http\Controllers\Game\PlayerDetailController;
@@ -57,6 +58,9 @@ Route::prefix('website')->group(function () {
                     Route::patch('/{card}', [CardLibraryController::class, 'update'])->whereNumber('card')->name('update');
                     Route::patch('/{card}/archive', [CardLibraryController::class, 'archive'])->whereNumber('card')->name('archive');
                 });
+
+            Route::get('/battles', [BattleLogController::class, 'index'])->name('game.battles.index');
+            Route::get('/battles/{battle}', [BattleLogController::class, 'show'])->whereNumber('battle')->name('game.battles.show');
 
             Route::post('/logout', [
                 AdminAuthController::class,

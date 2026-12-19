@@ -1,0 +1,10 @@
+.battle-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.battle-participant h2 { margin: 8px 0 2px; font-size: 20px; overflow-wrap: anywhere; }
+.battle-health { width: 100%; height: 10px; margin: 8px 0 12px; accent-color: #65d8af; }
+.battle-health.opponent { accent-color: #b6a0f5; }
+.battle-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.battle-metrics b { display: block; font-size: 21px; margin-top: 4px; }
+.battle-summary .stat strong { font-size: clamp(18px, 2.1vw, 30px); overflow-wrap: anywhere; }
+.battle-meta { margin-bottom: 18px; }
+.battle-meta .system-list dd { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 760px) { .battle-pair { grid-template-columns: 1fr; } .battle-summary { grid-template-columns: 1fr; } }

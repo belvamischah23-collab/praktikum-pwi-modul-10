@@ -55,6 +55,12 @@
                     Battle Log
                 </a>
 
+                <a class="nav-link {{ request()->routeIs('game.story.*') ? 'selected' : '' }}"
+                   href="{{ route('game.story.index') }}"
+                   @if (request()->routeIs('game.story.*')) aria-current="page" @endif>
+                    Story Progress
+                </a>
+
                 <p class="nav-label">System</p>
                 <a class="nav-link {{ request()->routeIs('game.activity.*') ? 'selected' : '' }}"
                    href="{{ route('game.activity.index') }}"
@@ -94,7 +100,7 @@
 
         @yield('content')
 
-        <p class="footnote">MediClash v0.10.0 · Waktu ditampilkan dalam WIB.</p>
+        <p class="footnote">MediClash v0.11.0 · Waktu ditampilkan dalam WIB.</p>
     </main>
 </div>
 

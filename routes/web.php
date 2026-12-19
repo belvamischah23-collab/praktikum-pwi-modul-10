@@ -7,6 +7,7 @@ use App\Http\Controllers\Game\CardLibraryController;
 use App\Http\Controllers\Game\DashboardController;
 use App\Http\Controllers\Game\PlayerDetailController;
 use App\Http\Controllers\Game\PlayerManagementController;
+use App\Http\Controllers\Game\StoryManagementController;
 use App\Http\Middleware\GameAdminAccess;
 use Illuminate\Support\Facades\Route;
 
@@ -61,6 +62,8 @@ Route::prefix('website')->group(function () {
 
             Route::get('/battles', [BattleLogController::class, 'index'])->name('game.battles.index');
             Route::get('/battles/{battle}', [BattleLogController::class, 'show'])->whereNumber('battle')->name('game.battles.show');
+
+            Route::get('/story', [StoryManagementController::class, 'index'])->name('game.story.index');
 
             Route::post('/logout', [
                 AdminAuthController::class,

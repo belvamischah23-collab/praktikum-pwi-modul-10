@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\PlayerAuthController;
+use App\Http\Controllers\Api\StoryProgressController;
 use App\Http\Middleware\PlayerApiAccess;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::middleware(['auth:sanctum', PlayerApiAccess::class, 'throttle:60,1'])
         ->group(function () {
             Route::get('/me', [PlayerAuthController::class, 'me'])->name('me');
+            Route::get('/story/progress', [StoryProgressController::class, 'show'])->name('story.show');
+            Route::put('/story/progress', [StoryProgressController::class, 'save'])->name('story.save');
+            Route::post('/story/autosave', [StoryProgressController::class, 'save'])->name('story.autosave');
             Route::post('/logout', [PlayerAuthController::class, 'logout'])->name('logout');
         });
 });

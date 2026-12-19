@@ -40,6 +40,17 @@ class PlayerAuthController extends Controller
         }
     }
 
+    // The shipped Unity account panel sends a single password field.
+    // Only this compatibility endpoint accepts that shape; v1 stays unchanged.
+    public function registerForUnity(Request $request): JsonResponse
+    {
+        if (! $request->exists('password_confirmation') && is_string($request->input('password'))) {
+            $request->merge(['password_confirmation' => $request->input('password')]);
+        }
+
+        return $this->register($request);
+    }
+
     public function login(Request $request): JsonResponse
     {
         $data = $request->validate([

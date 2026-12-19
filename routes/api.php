@@ -23,3 +23,20 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('/logout', [PlayerAuthController::class, 'logout'])->name('logout');
         });
 });
+
+// Compatibility routes for the current Unity client (BaseUrl ends in /api).
+// The named authentication limiters are shared with v1, not duplicated.
+Route::prefix('auth')->name('api.unity.auth.')->group(function () {
+    Route::post('/register', [PlayerAuthController::class, 'registerForUnity'])
+        ->middleware('throttle:player-register')->name('register');
+    Route::post('/login', [PlayerAuthController::class, 'login'])
+        ->middleware('throttle:player-login')->name('login');
+});
+
+Route::middleware(['auth:sanctum', PlayerApiAccess::class, 'throttle:60,1'])
+    ->name('api.unity.')->group(function () {
+        Route::get('/auth/me', [PlayerAuthController::class, 'me'])->name('me');
+        Route::post('/auth/logout', [PlayerAuthController::class, 'logout'])->name('logout');
+        Route::get('/story/progress', [StoryProgressController::class, 'show'])->name('story.show');
+        Route::post('/story/autosave', [StoryProgressController::class, 'save'])->name('story.autosave');
+    });

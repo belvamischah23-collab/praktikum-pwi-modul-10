@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\BattleReportController;
 use App\Http\Controllers\Api\PlayerAuthController;
 use App\Http\Controllers\Api\StoryProgressController;
 use App\Http\Middleware\PlayerApiAccess;
@@ -20,6 +21,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('/story/progress', [StoryProgressController::class, 'show'])->name('story.show');
             Route::put('/story/progress', [StoryProgressController::class, 'save'])->name('story.save');
             Route::post('/story/autosave', [StoryProgressController::class, 'save'])->name('story.autosave');
+            Route::post('/battles', [BattleReportController::class, 'start'])->name('battles.start');
+            Route::post('/battles/{battle}/hits', [BattleReportController::class, 'hit'])->where('battle', '[0-9]{1,18}')->name('battles.hit');
+            Route::post('/battles/{battle}/finish', [BattleReportController::class, 'finish'])->where('battle', '[0-9]{1,18}')->name('battles.finish');
             Route::post('/logout', [PlayerAuthController::class, 'logout'])->name('logout');
         });
 });
@@ -39,4 +43,7 @@ Route::middleware(['auth:sanctum', PlayerApiAccess::class, 'throttle:60,1'])
         Route::post('/auth/logout', [PlayerAuthController::class, 'logout'])->name('logout');
         Route::get('/story/progress', [StoryProgressController::class, 'show'])->name('story.show');
         Route::post('/story/autosave', [StoryProgressController::class, 'save'])->name('story.autosave');
+        Route::post('/battles', [BattleReportController::class, 'start'])->name('battles.start');
+        Route::post('/battles/{battle}/hits', [BattleReportController::class, 'hit'])->where('battle', '[0-9]{1,18}')->name('battles.hit');
+        Route::post('/battles/{battle}/finish', [BattleReportController::class, 'finish'])->where('battle', '[0-9]{1,18}')->name('battles.finish');
     });

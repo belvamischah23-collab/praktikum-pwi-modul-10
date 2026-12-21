@@ -62,7 +62,7 @@ class BattleApiCompatibilityTest extends TestCase
 
     private function hitData(array $overrides = []): array
     {
-        // Shape from NetworkBattleManager.ApiCatatHit (checkpoint is not saved in Phase 2).
+        // Shape from NetworkBattleManager.ApiCatatHit; Phase 3 saves the checkpoint.
         return array_replace([
             'turn_number' => 1, 'attacker_type' => 'player', 'attacker_name' => 'Dokter',
             'target_type' => 'opponent', 'target_name' => 'Virus',
@@ -189,10 +189,16 @@ class BattleApiCompatibilityTest extends TestCase
     {
         $token = $this->token($this->player());
         $id = $this->start($token, ['stage_code' => 'babak_4']);
-        $this->postJson("/api/battles/$id/hits", $this->hitData([
-            'opponent_hp' => 0, 'target_hp_after' => 0, 'damage' => 100,
-        ]), $this->headers($token))->assertCreated();
-        $this->postJson("/api/battles/$id/hits", $this->hitData(['turn_number' => 2]), $this->headers($token))
+        $first = $this->hitData([
+            'opponent_hp' => 0, 'target_hp_after' => 0, 'damage' => 100, 'active_actor' => 'selesai',
+        ]);
+        $first['checkpoint_snapshot']['hp_virus'] = 0;
+        $first['checkpoint_snapshot']['babak'] = 3;
+        $this->postJson("/api/battles/$id/hits", $first, $this->headers($token))->assertCreated();
+        $second = $this->hitData(['turn_number' => 2]);
+        $second['checkpoint_snapshot']['babak'] = 3;
+        $second['checkpoint_snapshot']['ronde'] = 1;
+        $this->postJson("/api/battles/$id/hits", $second, $this->headers($token))
             ->assertCreated()->assertJsonPath('data.opponent_hp', 85);
         $this->postJson("/api/battles/$id/finish", ['winner' => 'player', 'player_hp' => 0, 'opponent_hp' => 100],
             $this->headers($token))->assertOk()->assertJsonPath('data.winner', 'player');
@@ -261,6 +267,140 @@ class BattleApiCompatibilityTest extends TestCase
         } finally {
             $this->travelBack();
         }
+    }
+
+    public function test_active_returns_null_and_filters_demo_by_header(): void
+    {
+        $token = $this->token($this->player());
+        $this->getJson('/api/battles/active', $this->headers($token))->assertOk()->assertJsonPath('data', null);
+        $id = $this->start($token, [], true);
+        $this->getJson('/api/battles/active', $this->headers($token))->assertOk()->assertJsonPath('data', null);
+        $this->getJson('/api/v1/battles/active', $this->headers($token, true))->assertOk()
+            ->assertJsonPath('data.id', $id)->assertJsonPath('data.role', 'player');
+    }
+
+    public function test_host_disconnect_reconnect_is_idempotent_and_preserves_state(): void
+    {
+        $token = $this->token($this->player());
+        $id = $this->start($token);
+        $this->postJson("/api/battles/$id/hits", $this->hitData(), $this->headers($token))->assertCreated();
+        $start = GameBattle::findOrFail($id)->started_at->toDateTimeString();
+        $paused = $this->postJson("/api/battles/$id/disconnect", ['reason' => 'app_paused'], $this->headers($token))
+            ->assertOk()->assertJsonPath('data.status', 'paused')->json('data.paused_at');
+        $this->postJson("/api/v1/battles/$id/disconnect", ['reason' => 'app_paused'], $this->headers($token))
+            ->assertOk()->assertJsonPath('data.paused_at', $paused);
+        $this->getJson('/api/battles/active', $this->headers($token))->assertOk()->assertJsonPath('data.status', 'paused');
+        $this->postJson("/api/battles/$id/hits", $this->hitData(['turn_number' => 2]), $this->headers($token))->assertStatus(409);
+        $response = $this->postJson("/api/battles/$id/reconnect", [], $this->headers($token))->assertOk()
+            ->assertJsonPath('data.status', 'ongoing')->assertJsonPath('data.current_turn', 1)
+            ->assertJsonPath('data.opponent_hp', 85)->assertJsonPath('data.checkpoint_turn', 1);
+        $this->postJson("/api/v1/battles/$id/reconnect", [], $this->headers($token))->assertOk()
+            ->assertJsonPath('data.last_reconnected_at', $response->json('data.last_reconnected_at'));
+        $this->assertSame($start, GameBattle::findOrFail($id)->started_at->toDateTimeString());
+        $this->postJson("/api/battles/$id/hits", $this->hitData(['turn_number' => 2]), $this->headers($token))->assertCreated();
+    }
+
+    public function test_closed_battle_cannot_reconnect_or_disconnect(): void
+    {
+        $token = $this->token($this->player());
+        $id = $this->start($token);
+        $this->postJson("/api/battles/$id/disconnect", ['reason' => 'keluar_sendiri'], $this->headers($token))->assertOk();
+        $this->postJson("/api/battles/$id/finish", ['winner' => 'abandoned'], $this->headers($token))->assertOk();
+        $this->postJson("/api/battles/$id/reconnect", [], $this->headers($token))->assertStatus(409);
+        $this->postJson("/api/battles/$id/disconnect", ['reason' => 'app_paused'], $this->headers($token))->assertStatus(409);
+        $this->getJson('/api/battles/active', $this->headers($token))->assertOk()->assertJsonPath('data', null);
+    }
+
+    public function test_checkpoint_validation_and_conflicting_retry_preserve_snapshot(): void
+    {
+        $token = $this->token($this->player());
+        $id = $this->start($token);
+        $bad = $this->hitData();
+        $bad['checkpoint_snapshot']['hp_virus'] = 42;
+        $this->postJson("/api/battles/$id/hits", $bad, $this->headers($token))->assertUnprocessable();
+        $bad = $this->hitData();
+        $bad['checkpoint_snapshot']['extra'] = 'untrusted';
+        $this->postJson("/api/battles/$id/hits", $bad, $this->headers($token))->assertUnprocessable();
+        $bad = $this->hitData();
+        unset($bad['checkpoint_snapshot']);
+        $this->postJson("/api/battles/$id/hits", $bad, $this->headers($token))->assertUnprocessable();
+        $this->assertDatabaseCount('battle_logs', 0);
+        $good = $this->hitData();
+        $this->postJson("/api/battles/$id/hits", $good, $this->headers($token))->assertCreated();
+        $good['checkpoint_snapshot'] = array_reverse($good['checkpoint_snapshot'], true);
+        $this->postJson("/api/battles/$id/hits", $good, $this->headers($token))->assertOk();
+        $good['checkpoint_snapshot']['ronde'] = 1;
+        $this->postJson("/api/battles/$id/hits", $good, $this->headers($token))->assertStatus(409);
+        $this->getJson('/api/battles/active', $this->headers($token))->assertOk()
+            ->assertJsonPath('data.checkpoint_turn', 1)->assertJsonPath('data.checkpoint_snapshot.ronde', 0)
+            ->assertJsonPath('data.checkpoint_snapshot.hp_virus', 85);
+        $this->assertDatabaseCount('battle_logs', 1);
+    }
+
+    public function test_missing_current_checkpoint_does_not_return_stale_snapshot(): void
+    {
+        $token = $this->token($this->player());
+        $id = $this->start($token);
+        $this->postJson("/api/battles/$id/hits", $this->hitData(), $this->headers($token))->assertCreated();
+        $plain = $this->hitData(['turn_number' => 2]);
+        unset($plain['is_checkpoint'], $plain['checkpoint_snapshot'], $plain['active_actor']);
+        $this->postJson("/api/battles/$id/hits", $plain, $this->headers($token))->assertCreated();
+        $this->getJson('/api/battles/active', $this->headers($token))->assertOk()
+            ->assertJsonPath('data.current_turn', 2)->assertJsonPath('data.checkpoint_snapshot', null)
+            ->assertJsonPath('data.checkpoint_turn', null);
+    }
+
+    public function test_guests_and_unrelated_players_cannot_use_connection_routes(): void
+    {
+        $host = $this->player();
+        $id = $this->start($this->token($host));
+        Auth::forgetGuards();
+        Auth::shouldUse('web');
+        $this->getJson('/api/battles/active')->assertUnauthorized();
+        $this->postJson("/api/battles/$id/disconnect", ['reason' => 'app_paused'])->assertUnauthorized();
+        $this->postJson("/api/battles/$id/reconnect", [])->assertUnauthorized();
+        $otherToken = $this->token($this->player('other_connection'));
+        $this->getJson('/api/battles/active', $this->headers($otherToken))->assertOk()->assertJsonPath('data', null);
+        $this->postJson("/api/battles/$id/disconnect", ['reason' => 'lawan_terputus'], $this->headers($otherToken))->assertNotFound();
+        $this->postJson("/api/battles/$id/reconnect", [], $this->headers($otherToken))->assertNotFound();
+    }
+
+    public function test_opponent_report_cannot_close_change_hp_or_reconnect_host_battle(): void
+    {
+        $host = $this->player();
+        $opponent = $this->player('connection_opponent');
+        $hostToken = $this->token($host);
+        $opponentToken = $this->token($opponent);
+        $id = $this->start($hostToken, ['opponent_player_id' => $opponent->id]);
+        $this->postJson("/api/battles/$id/hits", $this->hitData(), $this->headers($hostToken))->assertCreated();
+        $this->getJson('/api/battles/active', $this->headers($opponentToken))->assertOk()
+            ->assertJsonPath('data.id', $id)->assertJsonPath('data.role', 'opponent')
+            ->assertJsonMissingPath('data.checkpoint_snapshot');
+        $this->postJson("/api/battles/$id/reconnect", [], $this->headers($opponentToken))->assertNotFound();
+        $this->postJson("/api/battles/$id/disconnect", ['reason' => 'app_paused'], $this->headers($opponentToken))->assertForbidden();
+        $this->postJson("/api/battles/$id/finish", ['winner' => 'opponent'], $this->headers($opponentToken))->assertNotFound();
+        $this->postJson("/api/battles/$id/disconnect", ['reason' => 'lawan_terputus'], $this->headers($opponentToken))
+            ->assertOk()->assertJsonPath('data.status', 'ongoing');
+        $this->postJson("/api/battles/$id/finish", ['winner' => 'player'], $this->headers($opponentToken))->assertStatus(409);
+        $this->postJson("/api/battles/$id/finish", ['winner' => 'opponent', 'player_hp' => 0], $this->headers($opponentToken))->assertUnprocessable();
+        $this->postJson("/api/battles/$id/finish", ['winner' => 'opponent'], $this->headers($opponentToken))->assertOk()
+            ->assertJsonPath('data.opponent_reported_winner', 'opponent')->assertJsonPath('data.winner', null)
+            ->assertJsonPath('data.status', 'ongoing')->assertJsonPath('data.player_hp', 100);
+        $this->getJson('/api/battles/active', $this->headers($opponentToken))->assertOk()->assertJsonPath('data', null);
+        $this->getJson('/api/battles/active', $this->headers($hostToken))->assertOk()->assertJsonPath('data.id', $id);
+        $this->postJson("/api/battles/$id/finish", ['winner' => 'abandoned'], $this->headers($hostToken))->assertOk();
+        $this->assertDatabaseHas('battles', ['id' => $id, 'winner' => 'abandoned', 'opponent_hp' => 85,
+            'opponent_reported_winner' => 'opponent']);
+    }
+
+    public function test_multiple_active_matches_are_not_guessed(): void
+    {
+        $actor = $this->player();
+        $token = $this->token($actor);
+        $this->start($token);
+        $other = $this->player('other_host');
+        $this->start($this->token($other), ['opponent_player_id' => $actor->id]);
+        $this->getJson('/api/battles/active', $this->headers($token))->assertStatus(409);
     }
 
 }

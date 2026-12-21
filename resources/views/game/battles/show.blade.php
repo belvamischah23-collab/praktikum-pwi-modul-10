@@ -60,6 +60,22 @@
         <div><dt>Source</dt><dd>{{ ucfirst($battle->source) }}</dd></div>
         <div><dt>Started</dt><dd>{{ $battle->started_at->timezone('Asia/Jakarta')->format('d/m/Y H:i:s') }} WIB</dd></div>
         <div><dt>Ended</dt><dd>{{ $battle->ended_at ? $battle->ended_at->timezone('Asia/Jakarta')->format('d/m/Y H:i:s').' WIB' : '—' }}</dd></div>
+        @if ($battle->paused_at)
+            <div><dt>Last Pause (WIB)</dt><dd>{{ $battle->paused_at->timezone('Asia/Jakarta')->format('d/m/Y H:i:s') }} WIB</dd></div>
+        @endif
+        @if ($battle->disconnect_reason)
+            <div><dt>Host Disconnect Reason</dt><dd>{{ $battle->disconnect_reason }}</dd></div>
+        @endif
+        @if ($battle->last_reconnected_at)
+            <div><dt>Last Reconnect (WIB)</dt><dd>{{ $battle->last_reconnected_at->timezone('Asia/Jakarta')->format('d/m/Y H:i:s') }} WIB</dd></div>
+        @endif
+        @if ($battle->opponent_disconnected_at)
+            <div><dt>Opponent Report</dt><dd>{{ $battle->opponent_disconnect_reason }} · {{ $battle->opponent_disconnected_at->timezone('Asia/Jakarta')->format('d/m/Y H:i:s') }} WIB (hasil host tidak diubah)</dd></div>
+        @endif
+        @if ($battle->opponent_reported_winner)
+            <div><dt>Opponent Reported Winner</dt><dd>{{ $battle->opponent_reported_winner }} (belum diverifikasi)</dd></div>
+        @endif
+
     </dl>
 </section>
 

@@ -22,6 +22,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::put('/story/progress', [StoryProgressController::class, 'save'])->name('story.save');
             Route::post('/story/autosave', [StoryProgressController::class, 'save'])->name('story.autosave');
             Route::post('/battles', [BattleReportController::class, 'start'])->name('battles.start');
+            Route::get('/battles/active', [BattleReportController::class, 'active'])->name('battles.active');
+            Route::post('/battles/{battle}/disconnect', [BattleReportController::class, 'disconnect'])->where('battle', '[0-9]{1,18}')->name('battles.disconnect');
+            Route::post('/battles/{battle}/reconnect', [BattleReportController::class, 'reconnect'])->where('battle', '[0-9]{1,18}')->name('battles.reconnect');
             Route::post('/battles/{battle}/hits', [BattleReportController::class, 'hit'])->where('battle', '[0-9]{1,18}')->name('battles.hit');
             Route::post('/battles/{battle}/finish', [BattleReportController::class, 'finish'])->where('battle', '[0-9]{1,18}')->name('battles.finish');
             Route::post('/logout', [PlayerAuthController::class, 'logout'])->name('logout');
@@ -44,6 +47,9 @@ Route::middleware(['auth:sanctum', PlayerApiAccess::class, 'throttle:60,1'])
         Route::get('/story/progress', [StoryProgressController::class, 'show'])->name('story.show');
         Route::post('/story/autosave', [StoryProgressController::class, 'save'])->name('story.autosave');
         Route::post('/battles', [BattleReportController::class, 'start'])->name('battles.start');
+        Route::get('/battles/active', [BattleReportController::class, 'active'])->name('battles.active');
+        Route::post('/battles/{battle}/disconnect', [BattleReportController::class, 'disconnect'])->where('battle', '[0-9]{1,18}')->name('battles.disconnect');
+        Route::post('/battles/{battle}/reconnect', [BattleReportController::class, 'reconnect'])->where('battle', '[0-9]{1,18}')->name('battles.reconnect');
         Route::post('/battles/{battle}/hits', [BattleReportController::class, 'hit'])->where('battle', '[0-9]{1,18}')->name('battles.hit');
         Route::post('/battles/{battle}/finish', [BattleReportController::class, 'finish'])->where('battle', '[0-9]{1,18}')->name('battles.finish');
     });

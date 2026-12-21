@@ -100,7 +100,7 @@
 
         @yield('content')
 
-        <p class="footnote">MediClash v0.11.2 · Waktu ditampilkan dalam WIB.</p>
+        <p class="footnote">MediClash v0.11.3 · Waktu ditampilkan dalam WIB.</p>
     </main>
 </div>
 

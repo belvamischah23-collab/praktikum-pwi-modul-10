@@ -30,11 +30,7 @@ class BattleReportController extends Controller
             $this->invalid('stage_code', 'Babak story tidak valid.');
         }
         // Manual API fixtures must not pollute Unity reporting statistics.
-        $demo = $request->header('X-MediClash-Test') === '1';
-        if ($demo) {
-            abort_unless($this->isLocalTest($request), 403);
-        }
-        $source = $demo ? 'demo' : 'unity';
+        $source = $this->requestSource($request);
 
         return DB::transaction(function () use ($request, $data, $source) {
             $player = $this->lockActor($request);
@@ -110,7 +106,9 @@ class BattleReportController extends Controller
                 }
             }
 
-            // Whitelist fields saved. The Unity checkpoint fields are deliberately not persisted in Phase 2.
+            $checkpoint = $this->checkpoint($request, $record, $data);
+
+            // Only whitelisted hit and checkpoint fields are stored.
             $values = [];
             foreach (['turn_number', 'attacker_type', 'attacker_name', 'target_type', 'target_name',
                 'card_code', 'card_name', 'damage', 'player_hp', 'opponent_hp',
@@ -122,6 +120,8 @@ class BattleReportController extends Controller
                     $values[$key] = (int) $values[$key];
                 }
             }
+            $values['active_actor'] = $checkpoint['active_actor'];
+            $values['checkpoint_snapshot'] = $checkpoint['checkpoint_snapshot'];
             // Idempotent replay of an already recorded turn; a conflicting replay cannot rewrite history.
             $previous = $record->logs()->where('turn_number', $values['turn_number'])->first();
             if ($previous) {
@@ -146,7 +146,10 @@ class BattleReportController extends Controller
     public function finish(Request $request, string $battle): JsonResponse
     {
         return DB::transaction(function () use ($request, $battle) {
-            $record = $this->lockOwnedBattle($request, $battle);
+            [$record, $role] = $this->lockParticipantBattle($request, $battle);
+            if ($role === 'opponent') {
+                return $this->reportOpponentFinish($request, $record);
+            }
             $data = $request->validate([
                 'player_id' => ['prohibited'], 'source' => ['prohibited'],
                 'winner' => ['required', Rule::in(['player', 'opponent', 'draw', 'abandoned'])],
@@ -170,6 +173,148 @@ class BattleReportController extends Controller
 
             return $this->reply($record, 'Battle selesai.');
         }, 3);
+    }
+
+    public function active(Request $request): JsonResponse
+    {
+        $source = $this->requestSource($request);
+
+        return DB::transaction(function () use ($request, $source) {
+            $actor = $this->lockActor($request);
+            $records = GameBattle::where('source', $source)->whereIn('status', ['ongoing', 'paused'])
+                ->where(function ($query) use ($actor) {
+                    $query->where('player_id', $actor->id)
+                        ->orWhere(function ($opponent) use ($actor) {
+                            $opponent->whereNotNull('player_id')->where('opponent_player_id', $actor->id)
+                                ->whereNull('opponent_reported_at');
+                        });
+                })->orderByDesc('id')->limit(2)->get();
+
+            // Without a match ID from Unity, selecting one of multiple matches is unsafe.
+            abort_if($records->count() > 1, 409, 'Ada lebih dari satu battle aktif. ID battle diperlukan.');
+            if ($records->isEmpty()) {
+                return $this->reply(null, 'Tidak ada battle aktif.');
+            }
+            $record = $records->first();
+            $role = (int) $record->player_id === (int) $actor->id ? 'player' : 'opponent';
+
+            return $this->reply($record, 'Battle aktif tersedia.', 200, $role, $role === 'player');
+        }, 3);
+    }
+
+    public function disconnect(Request $request, string $battle): JsonResponse
+    {
+        return DB::transaction(function () use ($request, $battle) {
+            [$record, $role] = $this->lockParticipantBattle($request, $battle);
+            $data = $request->validate([
+                'reason' => ['required', Rule::in(['app_paused', 'keluar_sendiri', 'lawan_terputus'])],
+                'source' => ['prohibited'], 'player_id' => ['prohibited'],
+            ]);
+            abort_unless(in_array($record->status, ['ongoing', 'paused'], true), 409, 'Battle sudah selesai.');
+            if ($role === 'opponent') {
+                // The current Unity client can report its own departure. A claimed opponent
+                // identity is not proof of consent, so this must never change the host state.
+                abort_if($data['reason'] === 'app_paused', 403, 'Hanya host dapat menjeda battle.');
+                if ($record->opponent_disconnected_at) {
+                    abort_unless($record->opponent_disconnect_reason === $data['reason'], 409, 'Laporan lawan sudah tercatat.');
+                } else {
+                    $record->update(['opponent_disconnected_at' => now(), 'opponent_disconnect_reason' => $data['reason']]);
+                }
+
+                return $this->reply($record, 'Laporan disconnect lawan tercatat.', 200, $role);
+            }
+
+            if ($record->status === 'ongoing') {
+                $record->update(['status' => 'paused', 'paused_at' => now(), 'disconnect_reason' => $data['reason']]);
+            } elseif ($record->disconnect_reason !== $data['reason']) {
+                $record->update(['disconnect_reason' => $data['reason']]);
+            }
+
+            return $this->reply($record, 'Battle dijeda.', 200, $role);
+        }, 3);
+    }
+
+    public function reconnect(Request $request, string $battle): JsonResponse
+    {
+        return DB::transaction(function () use ($request, $battle) {
+            $record = $this->lockOwnedBattle($request, $battle);
+            $request->validate(['source' => ['prohibited'], 'player_id' => ['prohibited']]);
+            abort_unless(in_array($record->status, ['ongoing', 'paused'], true), 409, 'Battle sudah selesai.');
+            if ($record->status === 'paused') {
+                $record->update(['status' => 'ongoing', 'last_reconnected_at' => now()]);
+            }
+
+            return $this->reply($record, 'Battle dapat dilanjutkan.', 200, 'player', true);
+        }, 3);
+    }
+
+    private function reportOpponentFinish(Request $request, GameBattle $record): JsonResponse
+    {
+        // Keep the existing 404 behavior for a participant who has not reported a disconnect.
+        abort_unless($record->opponent_disconnected_at, 404);
+        $data = $request->validate([
+            'winner' => ['required', Rule::in(['player', 'opponent'])],
+            'player_hp' => ['prohibited'], 'opponent_hp' => ['prohibited'],
+            'source' => ['prohibited'], 'player_id' => ['prohibited'],
+        ]);
+        $expected = $record->opponent_disconnect_reason === 'keluar_sendiri' ? 'player' : 'opponent';
+        abort_unless($data['winner'] === $expected, 409, 'Laporan hasil tidak cocok dengan alasan disconnect.');
+        if ($record->opponent_reported_at) {
+            abort_unless($record->opponent_reported_winner === $data['winner'], 409);
+        } else {
+            abort_unless(in_array($record->status, ['ongoing', 'paused'], true), 409, 'Battle sudah selesai.');
+            // Store separately. The host status, HP, winner and ended_at stay unchanged even
+            // if the opponent claims victory. No verified result can be inferred here.
+            $record->update(['opponent_reported_winner' => $data['winner'], 'opponent_reported_at' => now()]);
+        }
+
+        return $this->reply($record, 'Laporan hasil lawan tercatat; hasil host tidak diubah.', 200, 'opponent');
+    }
+
+    private function checkpoint(Request $request, GameBattle $record, array $hit): array
+    {
+        $data = $request->validate([
+            'active_actor' => ['sometimes', Rule::in(['player', 'opponent', 'selesai'])],
+            'is_checkpoint' => ['sometimes', 'boolean'],
+            'checkpoint_snapshot' => ['sometimes', 'required', 'array:hp_dokter,hp_virus,giliran_berikutnya,karakter_dokter,karakter_virus,babak,ronde,skor_dokter,skor_virus'],
+            'checkpoint_snapshot.hp_dokter' => ['required_with:checkpoint_snapshot', 'integer', 'between:0,'.$record->player_max_hp],
+            'checkpoint_snapshot.hp_virus' => ['required_with:checkpoint_snapshot', 'integer', 'between:0,'.$record->opponent_max_hp],
+            'checkpoint_snapshot.giliran_berikutnya' => ['required_with:checkpoint_snapshot', Rule::in(['dokter', 'virus'])],
+            'checkpoint_snapshot.karakter_dokter' => ['required_with:checkpoint_snapshot', 'string', 'max:100'],
+            'checkpoint_snapshot.karakter_virus' => ['required_with:checkpoint_snapshot', 'string', 'max:100'],
+            'checkpoint_snapshot.babak' => ['required_with:checkpoint_snapshot', 'integer', 'between:-1,3'],
+            'checkpoint_snapshot.ronde' => ['required_with:checkpoint_snapshot', 'integer', 'between:0,2'],
+            'checkpoint_snapshot.skor_dokter' => ['required_with:checkpoint_snapshot', 'integer', 'between:0,3'],
+            'checkpoint_snapshot.skor_virus' => ['required_with:checkpoint_snapshot', 'integer', 'between:0,3'],
+        ]);
+        $snapshot = $data['checkpoint_snapshot'] ?? null;
+        if ((bool) ($data['is_checkpoint'] ?? false) !== ($snapshot !== null)) {
+            $this->invalid('checkpoint_snapshot', 'Flag checkpoint dan snapshot tidak cocok.');
+        }
+        if ($snapshot !== null) {
+            foreach (['hp_dokter', 'hp_virus', 'babak', 'ronde', 'skor_dokter', 'skor_virus'] as $key) {
+                $snapshot[$key] = (int) $snapshot[$key];
+            }
+            if ($snapshot['hp_dokter'] !== (int) $hit['player_hp'] || $snapshot['hp_virus'] !== (int) $hit['opponent_hp']) {
+                $this->invalid('checkpoint_snapshot', 'HP checkpoint tidak cocok dengan hit.');
+            }
+            if ($record->mode === 'story' && $record->stage_code !== 'babak_'.($snapshot['babak'] + 1)) {
+                $this->invalid('checkpoint_snapshot', 'Babak checkpoint tidak cocok dengan battle.');
+            }
+        }
+
+        return ['active_actor' => $data['active_actor'] ?? null, 'checkpoint_snapshot' => $snapshot];
+    }
+
+    private function requestSource(Request $request): string
+    {
+        if ($request->header('X-MediClash-Test') === '1') {
+            abort_unless($this->isLocalTest($request), 403);
+
+            return 'demo';
+        }
+
+        return 'unity';
     }
 
     private function isLocalTest(Request $request): bool
@@ -198,10 +343,33 @@ class BattleReportController extends Controller
         return $record;
     }
 
+    private function lockParticipantBattle(Request $request, string $id): array
+    {
+        $actor = $this->lockActor($request);
+        $record = GameBattle::whereKey($id)->whereNotNull('player_id')->where(function ($query) use ($actor) {
+            $query->where('player_id', $actor->id)->orWhere('opponent_player_id', $actor->id);
+        })->whereIn('source', GameBattle::SOURCES)->lockForUpdate()->firstOrFail();
+        abort_unless($record->source === 'unity' || $this->isLocalTest($request), 404);
+
+        return [$record, (int) $record->player_id === (int) $actor->id ? 'player' : 'opponent'];
+    }
+
     private function matches($model, array $values): bool
     {
         foreach ($values as $key => $value) {
             $stored = $model->getAttribute($key);
+            if (is_array($value)) {
+                // MySQL JSON may reorder object keys; canonicalize before comparing.
+                if (! is_array($stored)) {
+                    return false;
+                }
+                ksort($value);
+                ksort($stored);
+                if ($value !== $stored) {
+                    return false;
+                }
+                continue;
+            }
             if ($value === null ? $stored !== null : ($stored === null || (string) $stored !== (string) $value)) {
                 return false;
             }
@@ -215,15 +383,31 @@ class BattleReportController extends Controller
         throw ValidationException::withMessages([$field => $message]);
     }
 
-    private function reply(GameBattle $battle, string $message, int $status = 200): JsonResponse
+    private function reply(?GameBattle $battle, string $message, int $status = 200, ?string $role = null, bool $recovery = false): JsonResponse
     {
-        return response()->json([
-            'success' => true, 'message' => $message, 'data' => [
-                'id' => $battle->id, 'battle_code' => $battle->battle_code,
-                'source' => $battle->source, 'status' => $battle->status, 'current_turn' => (int) $battle->current_turn,
-                'player_hp' => (int) $battle->player_hp, 'opponent_hp' => (int) $battle->opponent_hp,
-                'winner' => $battle->winner, 'ended_at' => $battle->ended_at?->toIso8601String(),
-            ],
-        ], $status)->header('Cache-Control', 'no-store, private');
+        $data = $battle ? [
+            'id' => $battle->id, 'battle_code' => $battle->battle_code,
+            'source' => $battle->source, 'status' => $battle->status, 'current_turn' => (int) $battle->current_turn,
+            'player_hp' => (int) $battle->player_hp, 'opponent_hp' => (int) $battle->opponent_hp,
+            'winner' => $battle->winner, 'ended_at' => $battle->ended_at?->toIso8601String(),
+            'paused_at' => $battle->paused_at?->toIso8601String(),
+            'last_reconnected_at' => $battle->last_reconnected_at?->toIso8601String(),
+            'disconnect_reason' => $battle->disconnect_reason,
+            'opponent_disconnect_reason' => $battle->opponent_disconnect_reason,
+            'opponent_reported_winner' => $battle->opponent_reported_winner,
+        ] : null;
+        if ($battle && $role !== null) {
+            $data['role'] = $role;
+        }
+        if ($battle && $recovery) {
+            // Do not return an old checkpoint as the current playing state.
+            $last = $battle->logs()->where('turn_number', $battle->current_turn)->first();
+            $data['checkpoint_turn'] = $last?->checkpoint_snapshot !== null ? (int) $last->turn_number : null;
+            $data['checkpoint_snapshot'] = $last?->checkpoint_snapshot;
+            $data['active_actor'] = $last?->active_actor;
+        }
+
+        return response()->json(['success' => true, 'message' => $message, 'data' => $data], $status)
+            ->header('Cache-Control', 'no-store, private');
     }
 }

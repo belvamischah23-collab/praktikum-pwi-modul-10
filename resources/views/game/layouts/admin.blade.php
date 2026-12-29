@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/mediclash-usability.css') }}?v=0.8.2.3">
     <script defer src="{{ asset('js/mediclash-sidebar.js') }}?v=0.8.2.3"></script>
     <link rel="stylesheet" href="{{ asset('css/mediclash-cards.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mediclash-theme.css') }}?v=1.1">
     @stack('styles')
     @stack('scripts')
 </head>
@@ -19,7 +20,9 @@
         <aside class="sidebar" id="admin-sidebar" aria-label="Navigasi admin">
             <div class="sidebar-brand-row">
                 <a class="brand" href="{{ route('game.dashboard.index') }}">
-                    <span class="brand-mark" aria-hidden="true">M</span>
+                    <span class="brand-logo-badge" aria-hidden="true">
+                        <img src="{{ asset('images/mediclash/logo.png') }}" alt="">
+                    </span>
                     <div>
                         <strong>MediClash</strong>
                         <small>Administration Portal</small>

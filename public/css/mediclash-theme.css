@@ -1,0 +1,775 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap');
+
+/* =====================================================
+   MEDICLASH RETRO-POP ARCADE THEME
+   Inspired by MediClash Chibi Medics + Pop Poster + Logo
+===================================================== */
+
+:root {
+    color-scheme: light;
+
+    --ink: #1b1035;
+    --bg: #eafaff;
+    --panel: #ffffff;
+    --line: #d4e8f7;
+    --text: #1b1035;
+    --muted: #52607d;
+
+    --accent: #ff3b9a;
+    --accent-soft: #ffe3f1;
+    --cyan: #22d3ee;
+    --cyan-soft: #d7f8ff;
+    --yellow: #ffe14d;
+    --yellow-soft: #fff7c2;
+    --purple: #6d3df2;
+
+    --green: #059669;
+    --amber: #d97706;
+    --red: #e11d48;
+}
+
+body {
+    background-color: var(--bg);
+    background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 59, 154, 0.14) 0, transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(34, 211, 238, 0.22) 0, transparent 36%),
+        radial-gradient(circle at 80% 90%, rgba(255, 225, 77, 0.22) 0, transparent 35%),
+        radial-gradient(rgba(27, 16, 53, 0.065) 1.25px, transparent 1.25px);
+    background-size: auto, auto, auto, 18px 18px;
+    color: var(--text);
+    font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+h1, h2, h3, .brand strong, .login-brand strong, .eyebrow, .pop-badge {
+    font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
+}
+
+/* ==================================
+   SIDEBAR (ARCADE INDIGO + POP PILLS)
+================================== */
+
+.sidebar {
+    background:
+        radial-gradient(circle at 85% 8%, rgba(255, 59, 154, 0.22), transparent 42%),
+        radial-gradient(circle at 10% 92%, rgba(34, 211, 238, 0.2), transparent 45%),
+        #1b1035;
+    border-right: 3px solid var(--ink);
+    color: #ffffff;
+}
+
+.brand-logo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 4px;
+    border-radius: 12px;
+    border: 2.5px solid #ffffff;
+    box-shadow: 3px 3px 0 #ff3b9a;
+    overflow: hidden;
+    background: linear-gradient(135deg, #d8f8ff, #ffffff);
+    flex-shrink: 0;
+    transform: rotate(-4deg);
+}
+
+.brand-logo-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.brand strong {
+    color: #ffffff;
+    font-size: 17px;
+    letter-spacing: 0.01em;
+}
+
+.brand small {
+    color: #b7c8e8;
+    font-weight: 700;
+}
+
+.sidebar .nav-label {
+    color: #7ee8ff;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.sidebar .nav-link {
+    color: #edf4ff;
+    font-weight: 700;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sidebar .nav-link:hover:not(.selected) {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(126, 232, 255, 0.45);
+    transform: translateX(3px);
+}
+
+.sidebar .nav-link.selected {
+    background: var(--yellow);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--accent);
+    font-weight: 800;
+}
+
+.sidebar-footer {
+    color: #b7c8e8;
+    border-top: 1px dashed rgba(255, 255, 255, 0.18);
+    padding-top: 14px;
+}
+
+.sidebar-footer .dot {
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+}
+
+.sidebar-close {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+/* ==================================
+   TOPBAR & MAIN SHELL
+================================== */
+
+.topbar,
+.shell.sidebar-enhanced .topbar {
+    position: static;
+    top: auto;
+    z-index: auto;
+    background: #ffffff;
+    border-bottom: 2.5px solid var(--ink);
+    color: var(--ink);
+    padding: 14px 20px;
+    margin: 16px 0 0;
+    border-radius: 14px;
+    border-top: 2.5px solid var(--ink);
+    border-left: 2.5px solid var(--ink);
+    border-right: 2.5px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+
+.topbar-path {
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--ink);
+}
+
+.sidebar-toggle {
+    background: var(--cyan);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+}
+
+.sidebar-toggle:hover {
+    background: var(--yellow);
+    border-color: var(--ink);
+    box-shadow: 4px 4px 0 var(--accent);
+}
+
+.admin-name {
+    background: var(--yellow-soft);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.logout-button {
+    background: #fff0f6;
+    color: var(--red);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-weight: 800;
+    border-radius: 8px;
+}
+
+.logout-button:hover {
+    background: var(--red);
+    color: #ffffff;
+}
+
+/* ==================================
+   HERO BANNER ON DASHBOARD
+================================== */
+
+.mc-hero-banner {
+    margin: 20px 0 22px;
+    padding: 18px 24px;
+    border-radius: 16px;
+    border: 3px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+    background:
+        repeating-conic-gradient(from -10deg at 88% 50%, rgba(255, 255, 255, 0.25) 0deg 12deg, transparent 12deg 24deg),
+        linear-gradient(110deg, #43ddff 0%, #99f0ff 55%, #ffd9ec 86%, #ffe97a 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.mc-hero-copy {
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.mc-sticker-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.pop-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 7px;
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.pop-badge.yellow {
+    background: var(--yellow);
+    color: var(--ink);
+    transform: rotate(-1.5deg);
+}
+
+.pop-badge.pink {
+    background: var(--accent);
+    color: #ffffff;
+    transform: rotate(1.2deg);
+}
+
+.pop-badge.cyan {
+    background: #ffffff;
+    color: var(--ink);
+}
+
+.mc-hero-copy h1 {
+    margin: 4px 0 6px;
+    font-size: clamp(26px, 3.6vw, 38px);
+    color: var(--ink);
+    text-shadow: 2px 2px 0 #ffffff;
+}
+
+.mc-hero-copy p {
+    margin: 0;
+    color: #211644;
+    font-weight: 700;
+    font-size: 14px;
+    max-width: 68ch;
+}
+
+/* ==================================
+   CARDS, STATS, PANELS, CHARTS
+================================== */
+
+.intro {
+    padding: 26px 0 18px;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 12px;
+}
+
+.stat,
+.panel {
+    background: var(--panel);
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 5px 5px 0 var(--ink);
+}
+
+.stat {
+    position: relative;
+    overflow: hidden;
+}
+
+.stat::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--cyan), var(--accent), var(--yellow));
+}
+
+.stat-link:hover,
+.detail-stat-link:hover {
+    border-color: var(--ink);
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--accent);
+}
+
+.stat strong {
+    color: var(--ink);
+}
+
+.stat strong.green { color: var(--green); }
+.stat strong.amber { color: var(--amber); }
+.stat strong.red { color: var(--red); }
+
+.chart-track {
+    background: #e5f6ff;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+}
+
+.chart-bar {
+    background: linear-gradient(180deg, var(--accent) 0%, var(--cyan) 100%);
+    border-radius: 4px 4px 0 0;
+}
+
+.system-list > div {
+    border-top: 1px solid var(--line);
+}
+
+/* ==================================
+   TABLES & BADGES & BUTTONS
+================================== */
+
+th {
+    background: #fff6c9;
+    color: var(--ink);
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    font-weight: 800;
+}
+
+td {
+    border-top: 1px solid var(--line);
+}
+
+tbody tr:hover {
+    background: #f2fbff;
+}
+
+.player-avatar {
+    background: linear-gradient(135deg, var(--cyan), #8ceeff);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+.detail-link,
+.reset,
+.pagination a {
+    color: var(--purple);
+    font-weight: 800;
+}
+
+.status {
+    border: 1.5px solid var(--ink);
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 3px 10px;
+}
+
+.status.active {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status.temporary {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status.permanent,
+.status.banned {
+    background: #ffe4e6;
+    color: #9f1239;
+}
+
+.status.unknown {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+input,
+select,
+textarea,
+.card-form input,
+.card-form select,
+.card-form textarea {
+    background: #f7fcff;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    background: #ffffff;
+    border-color: var(--accent);
+    outline: 3px solid rgba(255, 59, 154, 0.25);
+}
+
+button,
+.card-primary {
+    background: var(--accent);
+    color: #ffffff;
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    border-radius: 9px;
+    font-weight: 800;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+button:hover,
+.card-primary:hover {
+    background: #ff1f8a;
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+
+button:active,
+.card-primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+.button-secondary,
+.card-secondary {
+    background: #ffffff;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+.button-secondary:hover,
+.card-secondary:hover {
+    background: var(--cyan-soft);
+}
+
+.button-warning {
+    background: var(--yellow);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+.button-warning:hover {
+    background: #ffd426;
+}
+
+.button-danger {
+    background: #ffe4e6;
+    color: #9f1239;
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+.button-danger:hover {
+    background: #f43f5e;
+    color: #ffffff;
+}
+
+.button-success {
+    background: #d1fae5;
+    color: #065f46;
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+.button-success:hover {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.alert-success {
+    background: #d1fae5;
+    color: #065f46;
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    font-weight: 700;
+}
+
+.alert-error {
+    background: #ffe4e6;
+    color: #9f1239;
+    border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    font-weight: 700;
+}
+
+/* ==================================
+   DIALOGS & PLAYER / BATTLE DETAIL
+================================== */
+
+.player-dialog {
+    background: #ffffff;
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+}
+
+.player-dialog::backdrop {
+    background: rgba(27, 16, 53, 0.55);
+}
+
+.dialog-close {
+    background: var(--yellow-soft);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: none;
+}
+
+.dialog-close:hover {
+    background: var(--yellow);
+    color: var(--ink);
+}
+
+.detail-profile,
+.detail-hero {
+    background: linear-gradient(120deg, #dff8ff 0%, #fff2f9 55%, #fff9d6 100%);
+    border: 2.5px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+
+.detail-section-nav {
+    border-bottom: 2px solid var(--line);
+}
+
+.detail-section-nav a {
+    color: var(--muted);
+    font-weight: 800;
+}
+
+.detail-section-nav a:hover {
+    color: var(--accent);
+}
+
+.battle-health {
+    accent-color: var(--green);
+}
+
+.battle-health.opponent {
+    accent-color: var(--accent);
+}
+
+/* ==================================
+   LOGIN PAGE (RETRO-POP POSTER SPLIT)
+================================== */
+
+body.login-page {
+    background:
+        repeating-conic-gradient(from -8deg at 25% 35%, rgba(255, 255, 255, 0.32) 0deg 10deg, transparent 10deg 20deg),
+        radial-gradient(circle at 85% 18%, rgba(255, 59, 154, 0.25), transparent 40%),
+        radial-gradient(circle at 14% 85%, rgba(255, 225, 77, 0.35), transparent 42%),
+        linear-gradient(135deg, #98ecff 0%, #e4f9ff 48%, #ffd8ec 100%);
+    padding: 28px 18px;
+}
+
+.login-shell {
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 24px;
+    align-items: stretch;
+}
+
+.login-showcase {
+    background:
+        radial-gradient(circle at 50% 25%, rgba(255, 225, 77, 0.35), transparent 55%),
+        linear-gradient(155deg, #1b1035 0%, #2d1858 55%, #163b69 100%);
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: 8px 8px 0 var(--ink);
+    padding: 24px;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+}
+
+.showcase-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.showcase-logo-wrap {
+    border-radius: 14px;
+    border: 2.5px solid #ffffff;
+    box-shadow: 4px 4px 0 var(--accent);
+    overflow: hidden;
+    background: #9ceeff;
+    height: 68px;
+    width: 170px;
+    transform: rotate(-1.5deg);
+}
+
+.showcase-logo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 28% 50%;
+    transform: scale(1.22);
+    display: block;
+}
+
+.showcase-hero-card {
+    position: relative;
+    border-radius: 18px;
+    border: 3px solid #ffffff;
+    box-shadow: 6px 6px 0 var(--yellow);
+    overflow: hidden;
+    background: #101935;
+    aspect-ratio: 4 / 3.4;
+}
+
+.showcase-hero-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+    display: block;
+}
+
+.showcase-caption {
+    background: rgba(27, 16, 53, 0.85);
+    border: 2px solid rgba(126, 232, 255, 0.45);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+.showcase-caption strong {
+    display: block;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 18px;
+    color: var(--yellow);
+}
+
+.showcase-caption span {
+    display: block;
+    font-size: 13px;
+    color: #dbeafe;
+    margin-top: 2px;
+}
+
+.login-container {
+    max-width: 440px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-brand-centered {
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    text-align: center;
+}
+
+.login-logo-hero {
+    width: 168px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 6px 0 rgba(27, 16, 53, 0.22));
+}
+
+.login-brand small {
+    color: var(--ink);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 11px;
+}
+
+.login-card {
+    background: #ffffff;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    box-shadow: 8px 8px 0 var(--accent);
+    padding: 30px;
+}
+
+.login-card h1 {
+    color: var(--ink);
+    font-size: 32px;
+}
+
+.login-description {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.login-form input:not([type="checkbox"]) {
+    background: #f5fbff;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+}
+
+.login-button {
+    background: linear-gradient(90deg, var(--accent) 0%, #ff58aa 100%);
+    color: #ffffff;
+    border: 2.5px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    border-radius: 11px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.02em;
+}
+
+.login-button:hover {
+    background: linear-gradient(90deg, #ff1f8a 0%, var(--accent) 100%);
+}
+
+.login-security {
+    border-top: 2px dashed var(--line);
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.login-footer {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.footnote {
+    color: var(--muted);
+    font-weight: 700;
+}
+
+@media (max-width: 880px) {
+    .login-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .mc-hero-banner {
+        grid-template-columns: 1fr;
+    }
+
+    .mc-hero-art {
+        justify-content: flex-start;
+    }
+}

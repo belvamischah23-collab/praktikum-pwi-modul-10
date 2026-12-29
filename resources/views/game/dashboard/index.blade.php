@@ -3,9 +3,16 @@
 @section('page_title', 'Dashboard')
 
 @section('content')
-<section class="intro">
-    <h1>Dashboard Overview</h1>
-    <p>Ringkasan akun pemain MediClash.</p>
+<section class="mc-hero-banner" aria-label="MediClash Overview">
+    <div class="mc-hero-copy">
+        <div class="mc-sticker-row">
+            <span class="pop-badge yellow">MEDI CLASH!</span>
+            <span class="pop-badge pink">CLINIC DEFENSE</span>
+            <span class="pop-badge cyan">GAME ADMIN</span>
+        </div>
+        <h1>Dashboard Overview</h1>
+        <p>Pantau aktivitas pemain, kartu medis, battle log, dan progress story MediClash secara real-time.</p>
+    </div>
 </section>
 
 <section class="stats player-stats" aria-label="Statistik pemain">

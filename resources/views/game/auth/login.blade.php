@@ -13,6 +13,7 @@
     <link rel="stylesheet"
           href="{{ asset('css/mediclash.css') }}">
     <link rel="stylesheet" href="{{ asset('css/mediclash-usability.css') }}?v=0.8.2.3">
+    <link rel="stylesheet" href="{{ asset('css/mediclash-theme.css') }}?v=1.1">
 
 </head>
 
@@ -20,16 +21,9 @@
 
     <main class="login-container">
 
-        <div class="login-brand">
-
-            <span class="brand-mark"
-                  aria-hidden="true">M</span>
-
-            <div>
-                <strong>MediClash</strong>
-                <small>Administration Portal</small>
-            </div>
-
+        <div class="login-brand login-brand-centered">
+            <img src="{{ asset('images/mediclash/logo.png') }}" alt="MediClash" class="login-logo-hero">
+            <small>Administration Portal</small>
         </div>
 
         <section class="login-card">

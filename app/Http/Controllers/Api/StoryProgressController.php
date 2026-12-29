@@ -54,11 +54,7 @@ class StoryProgressController extends Controller
         }
 
         $progress = DB::transaction(function () use ($request, $data, $done, $stage) {
-            $actor = $request->user('sanctum');
-            $player = Player::query()->lockForUpdate()->findOrFail($actor->id);
-            abort_unless($player->isActive(), 403);
-            $token = $player->tokens()->whereKey($actor->currentAccessToken()->getKey())->first();
-            abort_unless($token && $token->can('player') && (! $token->expires_at || $token->expires_at->isFuture()), 401);
+            $player = $this->resolveAuthorizedPlayer($request);
 
             $progress = StoryProgress::where('player_id', $player->id)->first();
             // Old saves may not roll back completed chapters. Replaying an unlocked chapter is legitimate.
@@ -85,9 +81,30 @@ class StoryProgressController extends Controller
         return $this->reply($progress->payload());
     }
 
-    private function reply(array $data): JsonResponse
+    public function destroy(Request $request): JsonResponse
     {
-        return response()->json(['success' => true, 'message' => 'Story progress tersedia.', 'data' => $data])
+        DB::transaction(function () use ($request) {
+            $player = $this->resolveAuthorizedPlayer($request);
+            StoryProgress::where('player_id', $player->id)->delete();
+        }, 3);
+
+        return $this->reply(StoryProgress::defaults(), 'Story progress berhasil dihapus.');
+    }
+
+    private function resolveAuthorizedPlayer(Request $request): Player
+    {
+        $actor = $request->user('sanctum');
+        $player = Player::query()->lockForUpdate()->findOrFail($actor->id);
+        abort_unless($player->isActive(), 403);
+        $token = $player->tokens()->whereKey($actor->currentAccessToken()->getKey())->first();
+        abort_unless($token && $token->can('player') && (! $token->expires_at || $token->expires_at->isFuture()), 401);
+
+        return $player;
+    }
+
+    private function reply(array $data, string $message = 'Story progress tersedia.'): JsonResponse
+    {
+        return response()->json(['success' => true, 'message' => $message, 'data' => $data])
             ->header('Cache-Control', 'no-store, private');
     }
 }

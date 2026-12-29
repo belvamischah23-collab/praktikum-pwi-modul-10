@@ -21,6 +21,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('/story/progress', [StoryProgressController::class, 'show'])->name('story.show');
             Route::put('/story/progress', [StoryProgressController::class, 'save'])->name('story.save');
             Route::post('/story/autosave', [StoryProgressController::class, 'save'])->name('story.autosave');
+            Route::delete('/story/progress', [StoryProgressController::class, 'destroy'])->name('story.destroy');
             Route::post('/battles', [BattleReportController::class, 'start'])->name('battles.start');
             Route::get('/battles/active', [BattleReportController::class, 'active'])->name('battles.active');
             Route::post('/battles/{battle}/disconnect', [BattleReportController::class, 'disconnect'])->where('battle', '[0-9]{1,18}')->name('battles.disconnect');
@@ -46,6 +47,7 @@ Route::middleware(['auth:sanctum', PlayerApiAccess::class, 'throttle:60,1'])
         Route::post('/auth/logout', [PlayerAuthController::class, 'logout'])->name('logout');
         Route::get('/story/progress', [StoryProgressController::class, 'show'])->name('story.show');
         Route::post('/story/autosave', [StoryProgressController::class, 'save'])->name('story.autosave');
+        Route::delete('/story/progress', [StoryProgressController::class, 'destroy'])->name('story.destroy');
         Route::post('/battles', [BattleReportController::class, 'start'])->name('battles.start');
         Route::get('/battles/active', [BattleReportController::class, 'active'])->name('battles.active');
         Route::post('/battles/{battle}/disconnect', [BattleReportController::class, 'disconnect'])->where('battle', '[0-9]{1,18}')->name('battles.disconnect');

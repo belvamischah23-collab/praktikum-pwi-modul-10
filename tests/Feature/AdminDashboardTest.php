@@ -242,12 +242,15 @@ class AdminDashboardTest extends TestCase
         $this->assertSame('OriginalPlayer', $player->fresh()->username);
     }
 
-    public function test_new_admin_pages_are_not_public(): void
+    public function test_new_admin_pages_require_admin_login_in_production(): void
     {
-        $this->loginAdmin();
         $this->app->instance('env', 'production');
 
-        $this->get(route('game.dashboard.index'))->assertNotFound();
-        $this->get(route('game.activity.index'))->assertNotFound();
+        $this->get(route('game.dashboard.index'))->assertRedirect(route('game.admin.login'));
+        $this->get(route('game.activity.index'))->assertRedirect(route('game.admin.login'));
+
+        $this->loginAdmin();
+        $this->get(route('game.dashboard.index'))->assertOk();
+        $this->get(route('game.activity.index'))->assertOk();
     }
 }

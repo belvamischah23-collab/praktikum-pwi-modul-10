@@ -14,19 +14,6 @@ class GameAdminAccess
         Closure $next,
         string $mode = 'auth'
     ): Response {
-
-        // Website hanya untuk pengembangan lokal
-        // sampai siap dipublikasikan.
-        abort_unless(
-            app()->environment('local') &&
-            in_array(
-                $request->ip(),
-                ['127.0.0.1', '::1'],
-                true
-            ),
-            404
-        );
-
         $loggedIn = Auth::guard('game_admin')->check();
 
         // Halaman login untuk admin yang belum masuk.

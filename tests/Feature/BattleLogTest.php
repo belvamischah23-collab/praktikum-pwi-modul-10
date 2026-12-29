@@ -65,7 +65,7 @@ class BattleLogTest extends TestCase
         ]);
     }
 
-    public function test_guests_and_nonlocal_requests_cannot_access_battles(): void
+    public function test_guests_cannot_access_battles_and_admin_can_access_remotely(): void
     {
         $battle = $this->battle();
         $this->get(route('game.battles.index'))->assertRedirect(route('game.admin.login'));
@@ -73,8 +73,8 @@ class BattleLogTest extends TestCase
 
         $this->admin();
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.1']);
-        $this->get(route('game.battles.index'))->assertNotFound();
-        $this->get(route('game.battles.show', $battle))->assertNotFound();
+        $this->get(route('game.battles.index'))->assertOk();
+        $this->get(route('game.battles.show', $battle))->assertOk();
     }
 
     public function test_admin_sees_empty_state_and_missing_battle_returns_404(): void

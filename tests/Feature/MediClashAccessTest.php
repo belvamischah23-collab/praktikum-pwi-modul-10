@@ -43,11 +43,24 @@ class MediClashAccessTest extends TestCase
             ->assertSee('MediClash');
     }
 
-    public function test_admin_portal_is_not_public_yet(): void
+    public function test_admin_portal_requires_login_in_production(): void
     {
         $this->app->instance('env', 'production');
 
-        $this->get('/website')
-            ->assertNotFound();
+        config([
+            'session.driver' => 'array',
+            'cache.default' => 'array',
+        ]);
+
+        $this->withServerVariables([
+            'REMOTE_ADDR' => '192.0.2.10',
+        ])->get('/website')
+            ->assertRedirect('/website/login');
+
+        $this->withServerVariables([
+            'REMOTE_ADDR' => '192.0.2.10',
+        ])->get('/website/login')
+            ->assertOk()
+            ->assertSee('MediClash');
     }
 }

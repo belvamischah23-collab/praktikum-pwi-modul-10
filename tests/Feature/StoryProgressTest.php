@@ -118,8 +118,29 @@ class StoryProgressTest extends TestCase
         $this->actingAs(GameAdmin::create(['username' => 'story_admin', 'password' => 'AdminTestPassword123!']), 'game_admin');
         $this->get(route('game.story.index', ['q' => 'story_player', 'phase' => 'story']))->assertOk()->assertSee('story_player');
         $this->get(route('game.story.index', ['q' => 'storyXplayer']))->assertOk()->assertSee('Belum ada progres');
-        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.1'])->get(route('game.story.index'))->assertNotFound();
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.1'])->get(route('game.story.index'))->assertOk();
         $p->delete();
         $this->assertDatabaseCount('story_progresses', 0);
+    }
+
+    public function test_player_can_delete_own_story_progress_via_api(): void
+    {
+        $this->deleteJson('/api/v1/story/progress')->assertUnauthorized();
+
+        $one = $this->player('delete_story_one');
+        $two = $this->player('delete_story_two');
+        $headersOne = $this->headers($one);
+        $headersTwo = $this->headers($two);
+
+        $this->postJson('/api/v1/story/autosave', $this->data(2, 1), $headersOne)->assertOk();
+        auth()->forgetGuards();
+        $this->postJson('/api/v1/story/autosave', $this->data(3, 2), $headersTwo)->assertOk();
+
+        auth()->forgetGuards();
+        $this->deleteJson('/api/v1/story/progress', [], $headersOne)->assertOk()
+            ->assertJsonPath('data.stage_code', 'babak_1');
+
+        $this->assertDatabaseMissing('story_progresses', ['player_id' => $one->id]);
+        $this->assertDatabaseHas('story_progresses', ['player_id' => $two->id, 'stage_code' => 'babak_3']);
     }
 }

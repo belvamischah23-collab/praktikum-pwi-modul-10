@@ -93,17 +93,17 @@ class PlayerDetailTest extends TestCase
             ->assertRedirect(route('game.admin.login'));
     }
 
-    public function test_detail_is_not_public(): void
+    public function test_detail_works_for_authenticated_admin_in_production_and_remote_ip(): void
     {
         $this->loginAdmin();
         $player = $this->player();
 
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10'])
-            ->get(route('game.players.show', $player))->assertNotFound();
+            ->get(route('game.players.show', $player))->assertOk();
 
         $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1']);
         $this->app->instance('env', 'production');
-        $this->get(route('game.players.show', $player))->assertNotFound();
+        $this->get(route('game.players.show', $player))->assertOk();
     }
 
     public function test_missing_and_invalid_player_ids_return_404(): void

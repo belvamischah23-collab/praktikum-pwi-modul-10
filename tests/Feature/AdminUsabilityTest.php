@@ -187,7 +187,7 @@ class AdminUsabilityTest extends TestCase
         $this->assertGuest('game_admin');
     }
 
-    public function test_remember_cookie_does_not_bypass_local_only_access(): void
+    public function test_guest_without_remember_cookie_is_redirected_from_remote_ip(): void
     {
         $this->admin();
         $name = $this->recallerName();
@@ -200,9 +200,13 @@ class AdminUsabilityTest extends TestCase
         $this->clearSessionAndGuard();
 
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10'])
+            ->get(route('game.dashboard.index'))
+            ->assertRedirect(route('game.admin.login'));
+
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10'])
             ->withUnencryptedCookie($name, $cookie->getValue())
             ->get(route('game.dashboard.index'))
-            ->assertNotFound();
+            ->assertOk();
     }
 
     public function test_shared_admin_pages_include_sidebar_controls_and_assets(): void

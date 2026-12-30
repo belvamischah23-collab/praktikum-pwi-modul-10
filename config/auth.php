@@ -52,6 +52,11 @@ return [
             'driver' => 'sanctum',
             'provider' => 'players',
         ],
+
+        'admin_sanctum' => [
+            'driver' => 'sanctum',
+            'provider' => 'game_admins',
+        ],
     ],
 
     /*

@@ -71,11 +71,11 @@
             </div>
             <div>
                 <dt>Admin Portal</dt>
-                <dd>Local-only</dd>
+                <dd class="green">Online (VPS)</dd>
             </div>
             <div>
                 <dt>Unity REST API</dt>
-                <dd class="amber">Auth API tersedia · Unity belum terhubung</dd>
+                <dd class="green">Terhubung (Auth, Battle &amp; Story API)</dd>
             </div>
         </dl>
         <p class="system-note">Status database saat halaman berhasil dimuat.</p>

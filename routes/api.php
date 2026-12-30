@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\AdminPlayerApiController;
 use App\Http\Controllers\Api\BattleReportController;
 use App\Http\Controllers\Api\PlayerAuthController;
 use App\Http\Controllers\Api\StoryProgressController;
+use App\Http\Middleware\AdminApiAccess;
 use App\Http\Middleware\PlayerApiAccess;
 use Illuminate\Support\Facades\Route;
 
@@ -54,4 +56,18 @@ Route::middleware(['auth:sanctum', PlayerApiAccess::class, 'throttle:60,1'])
         Route::post('/battles/{battle}/reconnect', [BattleReportController::class, 'reconnect'])->where('battle', '[0-9]{1,18}')->name('battles.reconnect');
         Route::post('/battles/{battle}/hits', [BattleReportController::class, 'hit'])->where('battle', '[0-9]{1,18}')->name('battles.hit');
         Route::post('/battles/{battle}/finish', [BattleReportController::class, 'finish'])->where('battle', '[0-9]{1,18}')->name('battles.finish');
+    });
+
+// Admin Portal REST API (digunakan oleh Web Admin melalui AdminApiClient).
+Route::middleware(['auth:admin_sanctum', AdminApiAccess::class, 'throttle:120,1'])
+    ->prefix('admin')
+    ->name('api.admin.')
+    ->group(function () {
+        Route::get('/players', [AdminPlayerApiController::class, 'index'])->name('players.index');
+        Route::post('/players', [AdminPlayerApiController::class, 'store'])->name('players.store');
+        Route::get('/players/{player}', [AdminPlayerApiController::class, 'show'])->whereNumber('player')->name('players.show');
+        Route::patch('/players/{player}', [AdminPlayerApiController::class, 'update'])->whereNumber('player')->name('players.update');
+        Route::patch('/players/{player}/ban', [AdminPlayerApiController::class, 'ban'])->whereNumber('player')->name('players.ban');
+        Route::patch('/players/{player}/unban', [AdminPlayerApiController::class, 'unban'])->whereNumber('player')->name('players.unban');
+        Route::delete('/players/{player}', [AdminPlayerApiController::class, 'destroy'])->whereNumber('player')->name('players.destroy');
     });

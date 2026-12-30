@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'mediclash_api' => [
+        'url' => env('MEDICLASH_API_URL'),
+    ],
+
 ];
